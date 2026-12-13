@@ -3,7 +3,8 @@
  * messages stay consistent and correctly URL-encoded. Each builder has a `…Message` form (the
  * plain text, for checks and previews) and a URL form.
  *
- * The number comes from src/data/business.ts (still awaiting client confirmation).
+ * Numbers come from src/data/business.ts: sales and general enquiries go to `whatsapp`, service
+ * enquiries (repairs, data recovery, AMC, the contact form's service topics) to `serviceWhatsapp`.
  * Safe to import in client scripts: at runtime it only pulls in business.ts.
  */
 import { business } from '@/data/business';
@@ -35,14 +36,25 @@ export const generalEnquiryMessage = () =>
   `${GREETING} I found you through your website and would like to make an enquiry.`;
 export const generalEnquiry = () => whatsappUrl(generalEnquiryMessage());
 
+/** General message to the service desk (Services page buttons). */
+export const serviceDeskEnquiryMessage = () =>
+  `${GREETING} I found you through your website and need help with a service or repair.`;
+export const serviceDeskEnquiry = () => whatsappUrl(serviceDeskEnquiryMessage(), business.serviceWhatsapp.e164);
+
 /** "Ask about this" on a listed service. */
 export const serviceEnquiryMessage = (service: string) =>
   `${GREETING} I'd like help with ${clean(service, 80).toLowerCase() || 'a service'}. Could you tell me how you can help and what it would involve?`;
-export const serviceEnquiry = (service: string) => whatsappUrl(serviceEnquiryMessage(service));
+export const serviceEnquiry = (service: string) =>
+  whatsappUrl(serviceEnquiryMessage(service), business.serviceWhatsapp.e164);
+
+export const dataRecoveryEnquiryMessage = () =>
+  `${GREETING} I need to recover data from a drive. Could you tell me what you need from me and the cost?`;
+export const dataRecoveryEnquiry = () =>
+  whatsappUrl(dataRecoveryEnquiryMessage(), business.serviceWhatsapp.e164);
 
 export const amcEnquiryMessage = () =>
   `${GREETING} I'd like to know about an Annual Maintenance Contract for our computers and equipment. Could you share the details?`;
-export const amcEnquiry = () => whatsappUrl(amcEnquiryMessage());
+export const amcEnquiry = () => whatsappUrl(amcEnquiryMessage(), business.serviceWhatsapp.e164);
 
 /** Contact page message builder. All fields optional; only what is filled in is sent. */
 export interface ContactEnquiry {
@@ -59,7 +71,12 @@ export function contactEnquiryMessage(e: ContactEnquiry = {}): string {
     message,
   );
 }
-export const contactEnquiry = (e: ContactEnquiry = {}) => whatsappUrl(contactEnquiryMessage(e));
+/** Contact-form topics answered by the service desk rather than sales. */
+export const SERVICE_TOPICS = ['Repair or service', 'Data recovery', 'Annual Maintenance Contract'];
+export const contactNumber = (topic?: string) =>
+  topic && SERVICE_TOPICS.includes(topic) ? business.serviceWhatsapp.e164 : business.whatsapp.e164;
+export const contactEnquiry = (e: ContactEnquiry = {}) =>
+  whatsappUrl(contactEnquiryMessage(e), contactNumber(e.topic));
 
 // ---- Products --------------------------------------------------------------------------------
 

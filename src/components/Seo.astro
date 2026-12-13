@@ -1,5 +1,6 @@
 ---
 import { business } from '@/data/business';
+import { services } from '@/data/company';
 
 export interface Props {
   title: string;
@@ -11,41 +12,74 @@ export interface Props {
 
 const { title, description, image = '/media/video/hero-shop-poster.jpg', noindex = false } = Astro.props;
 const fullTitle = title.includes(business.shortName) ? title : `${title} · ${business.shortName}`;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+// One URL per page: no trailing slash (matches internal links, the sitemap and vercel.json).
+const path = Astro.url.pathname.length > 1 ? Astro.url.pathname.replace(/\/+$/, '') : '/';
+const canonical = new URL(path, Astro.site);
 const ogImage = new URL(image, Astro.site);
+const siteUrl = new URL('/', Astro.site).toString();
 
-// LocalBusiness structured data — only verified fields. Address and geo come from the Google
-// listing; hours are added once the client confirms them (see src/data/business.ts).
+// Structured data: the business (ComputerStore, a LocalBusiness) and the website. Only verified
+// facts: address and map pin from the Google listing; hours are left out until confirmed.
+const businessId = `${siteUrl}#business`;
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'ComputerStore',
-  name: business.shortName,
-  legalName: business.legalName,
-  url: Astro.site?.toString(),
-  image: ogImage.toString(),
-  telephone: business.phones.map((p) => `+${p.e164}`),
-  email: business.emails.sales,
-  founder: { '@type': 'Person', name: business.founder.name },
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: business.address.street,
-    postalCode: business.address.postalCode,
-    addressLocality: business.address.city,
-    addressRegion: business.region,
-    addressCountry: business.country,
-  },
-  geo: { '@type': 'GeoCoordinates', latitude: business.maps.lat, longitude: business.maps.lng },
-  hasMap: business.maps.url,
-  // Localities evidenced by the profile's client list and the project videos.
-  areaServed: ['Ulhasnagar', 'Kalyan', 'Ambernath'],
-  sameAs: [business.social.instagram.url],
+  '@graph': [
+    {
+      '@type': 'ComputerStore',
+      '@id': businessId,
+      name: business.shortName,
+      alternateName: business.maps.name,
+      legalName: business.legalName,
+      url: siteUrl,
+      logo: new URL('/logo.png', Astro.site).toString(),
+      image: ogImage.toString(),
+      description:
+        'Computer sales and repair, data recovery, networking, CCTV installation, biometric and access control, intercom/EPABX and Annual Maintenance Contracts in Ulhasnagar.',
+      telephone: business.phones.map((p) => `+${p.e164}`),
+      email: business.emails.sales,
+      founder: { '@type': 'Person', name: business.founder.name },
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: business.address.street,
+        addressLocality: business.address.city,
+        postalCode: business.address.postalCode,
+        addressRegion: business.region,
+        addressCountry: business.country,
+      },
+      geo: { '@type': 'GeoCoordinates', latitude: business.maps.lat, longitude: business.maps.lng },
+      hasMap: business.maps.url,
+      // Localities evidenced by the profile's client list and the project videos.
+      areaServed: ['Ulhasnagar', 'Kalyan', 'Ambernath', 'Thane district'].map((name) => ({ '@type': 'Place', name })),
+      contactPoint: [
+        { '@type': 'ContactPoint', contactType: 'sales', telephone: `+${business.whatsapp.e164}`, areaServed: 'IN', availableLanguage: ['en', 'hi', 'mr'] },
+        { '@type': 'ContactPoint', contactType: 'customer support', telephone: `+${business.serviceWhatsapp.e164}`, areaServed: 'IN', availableLanguage: ['en', 'hi', 'mr'] },
+      ],
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Services',
+        itemListElement: services.map((s) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: s.title, description: s.body },
+        })),
+      },
+      sameAs: [business.social.instagram.url, business.maps.url],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}#website`,
+      url: siteUrl,
+      name: business.shortName,
+      inLanguage: 'en-IN',
+      publisher: { '@id': businessId },
+    },
+  ],
 };
 ---
 
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
-{noindex && <meta name="robots" content="noindex" />}
+<meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
 
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={business.shortName} />
@@ -53,7 +87,16 @@ const jsonLd = {
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={ogImage} />
+<meta property="og:image:alt" content={`${business.shortName}, ${business.locality}`} />
 <meta property="og:locale" content="en_IN" />
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+<meta name="geo.region" content="IN-MH" />
+<meta name="geo.placename" content={business.address.city} />
+<meta name="geo.position" content={`${business.maps.lat};${business.maps.lng}`} />
+<meta name="ICBM" content={`${business.maps.lat}, ${business.maps.lng}`} />
 
 <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />

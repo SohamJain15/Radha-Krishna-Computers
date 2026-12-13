@@ -5,10 +5,16 @@
  * already on screen ([data-wa-zone]: the contact band and footer). Desktop has the nav CTA.
  */
 import WhatsAppGlyph from './icons/WhatsAppGlyph.astro';
-import { generalEnquiry } from '@/lib/whatsapp';
+import { generalEnquiry, serviceDeskEnquiry } from '@/lib/whatsapp';
+
+export interface Props {
+  /** Send to the service desk number (Services page). */
+  service?: boolean;
+}
+const { service = false } = Astro.props;
 ---
 
-<a class="wa-fab" href={generalEnquiry()} target="_blank" rel="noopener" aria-describedby="wa-hint" data-wa-fab>
+<a class="wa-fab" href={service ? serviceDeskEnquiry() : generalEnquiry()} target="_blank" rel="noopener" aria-describedby="wa-hint" data-wa-fab>
   <WhatsAppGlyph />
   <span class="visually-hidden">Message us on WhatsApp</span>
 </a>

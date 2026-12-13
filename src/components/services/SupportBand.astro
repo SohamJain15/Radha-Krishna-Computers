@@ -8,6 +8,13 @@ import { support } from '@/data/company';
 import { business } from '@/data/business';
 import { amcEnquiry } from '@/lib/whatsapp';
 
+export interface Props {
+  index?: string;
+}
+const { index = '02' } = Astro.props;
+// Service desk line (same number as the service WhatsApp).
+const serviceTel = business.phones.find((p) => p.e164 === business.serviceWhatsapp.e164) ?? business.phones[0];
+
 const steps = [
   { title: 'Tell us', body: 'Send a WhatsApp message, call, or bring the machine to the counter.' },
   { title: 'We respond', body: 'Within one to two hours of the complaint being logged.' },
@@ -19,7 +26,7 @@ const steps = [
 <section class="sb on-dark" data-theme="dark" aria-labelledby="sb-title">
   <div class="container">
     <SectionHead
-      index="02"
+      index={index}
       label="Support & AMC"
       id="sb-title"
       tone="dark"
@@ -48,7 +55,7 @@ const steps = [
         <a class="btn btn--solid-light" href={amcEnquiry()} target="_blank" rel="noopener" aria-describedby="wa-hint">
           <WhatsAppGlyph /> Ask about an AMC
         </a>
-        <a class="btn btn--ghost-light" href={`tel:+${business.phones[0].e164}`}>Call {business.phones[0].display}</a>
+        <a class="btn btn--ghost-light" href={`tel:+${serviceTel.e164}`}>Call {serviceTel.display}</a>
       </div>
     </div>
   </div>

@@ -26,7 +26,9 @@ const fail = (where, msg) => failures.push(`${where}: ${msg}`);
 const businessSrc = readFileSync(join(root, 'src/data/business.ts'), 'utf8');
 const waNumber = businessSrc.match(/whatsapp:\s*\{[^}]*e164:\s*'(\d+)'/)?.[1];
 const phones = [...businessSrc.matchAll(/\{\s*display:[^}]*e164:\s*'(\d+)'\s*\}/g)].map((m) => m[1]);
-if (!waNumber) throw new Error('Could not read the WhatsApp number from src/data/business.ts');
+const serviceWaNumber = businessSrc.match(/serviceWhatsapp:\s*\{[^}]*e164:\s*'(\d+)'/)?.[1];
+if (!waNumber || !serviceWaNumber) throw new Error('Could not read the WhatsApp numbers from src/data/business.ts');
+const waNumbers = [waNumber, serviceWaNumber];
 
 // ---- 1 & 2: built pages ----------------------------------------------------------------------
 const htmlFiles = (dir) =>
@@ -82,7 +84,7 @@ for (const file of pages) {
       continue;
     }
     const number = url.pathname.slice(1);
-    if (number !== waNumber) fail(page, `wrong number ${number}`);
+    if (!waNumbers.includes(number)) fail(page, `wrong number ${number}`);
     const encoded = raw.split('?text=')[1] ?? '';
     const text = url.searchParams.get('text') ?? '';
     if (!text) fail(page, 'empty message');

@@ -14,9 +14,13 @@ export interface Props {
   overlayNav?: boolean;
   /** Floating WhatsApp shortcut on phones/tablets; off where the page has its own enquiry bar. */
   whatsappFab?: boolean;
+  /** Keep the page out of search results (404). */
+  noindex?: boolean;
+  /** Floating WhatsApp button goes to the service desk (Services page). */
+  serviceWhatsapp?: boolean;
 }
 
-const { title, description, image, overlayNav = false, whatsappFab = true } = Astro.props;
+const { title, description, image, overlayNav = false, whatsappFab = true, noindex = false, serviceWhatsapp = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -27,7 +31,7 @@ const { title, description, image, overlayNav = false, whatsappFab = true } = As
     <meta name="theme-color" content="#174C50" />
     <link rel="icon" href="/favicon.png" type="image/png" sizes="48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <Seo title={title} description={description} image={image} />
+    <Seo title={title} description={description} image={image} noindex={noindex} />
     <script is:inline>
       // Gate entrance-animation start states behind this class so content is never hidden
       // for users without JS or with reduced motion.
@@ -82,7 +86,7 @@ const { title, description, image, overlayNav = false, whatsappFab = true } = As
       <slot />
     </main>
     <Footer />
-    {whatsappFab && <WhatsAppFab />}
+    {whatsappFab && <WhatsAppFab service={serviceWhatsapp} />}
     <p id="wa-hint" hidden>Opens WhatsApp in a new tab</p>
     <script>
       import '@/scripts/motion';

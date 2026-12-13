@@ -13,6 +13,7 @@ import { contactEnquiry, contactEnquiryMessage } from '@/lib/whatsapp';
 const topics = [
   'Product price & availability',
   'Repair or service',
+  'Data recovery',
   'CCTV & security',
   'Networking & Wi-Fi',
   'Annual Maintenance Contract',
@@ -33,7 +34,7 @@ const ig = business.social.instagram;
 
 <Base
   title="Contact Radhe Krishna Computers — WhatsApp, Phone & Email, Ulhasnagar"
-  description={`WhatsApp ${business.whatsapp.display}, call ${business.phones.map((p) => p.display).join(' or ')}, or email ${business.emails.sales}. Radhe Krishna Computers, ${business.locality}.`}
+  description={`WhatsApp ${business.whatsapp.display} for sales or ${business.serviceWhatsapp.display} for service, email ${business.emails.sales}, or visit us at ${business.locality}.`}
   whatsappFab={false}
 >
   <PageHeader
@@ -94,8 +95,10 @@ const ig = business.social.instagram;
       <!-- Direct routes -->
       <aside class="cp__routes" aria-label="Contact details">
         <div class="cp__route cp__route--wa">
-          <p class="cp__label">WhatsApp</p>
+          <p class="cp__label">WhatsApp — sales &amp; products</p>
           <a class="cp__big" href={contactEnquiry()} target="_blank" rel="noopener" aria-describedby="wa-hint">{business.whatsapp.display}</a>
+          <p class="cp__label cp__label--sub">WhatsApp — repairs, data recovery &amp; AMC</p>
+          <a class="cp__big" href={contactEnquiry({ topic: 'Repair or service' })} target="_blank" rel="noopener" aria-describedby="wa-hint">{business.serviceWhatsapp.display}</a>
         </div>
 
         <div class="cp__route">
@@ -376,6 +379,9 @@ const ig = business.social.instagram;
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
     color: var(--ink-muted);
+  }
+  .cp__label--sub {
+    margin-top: var(--space-s);
   }
   .cp__big {
     display: inline-block;

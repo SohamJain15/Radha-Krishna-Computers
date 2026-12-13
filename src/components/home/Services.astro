@@ -47,6 +47,11 @@ import { services, support } from '@/data/company';
                 <span class="svc__num">{String(i + 1).padStart(2, '0')}</span>
                 <h3>{s.title}</h3>
                 <p>{s.body}</p>
+                {s.href && (
+                  <a class="svc__more" href={s.href}>
+                    {s.hrefLabel ?? 'Learn more'} <span aria-hidden="true">→</span>
+                  </a>
+                )}
               </li>
             ))
           }
@@ -68,6 +73,17 @@ import { services, support } from '@/data/company';
 </section>
 
 <style>
+  .svc__more {
+    grid-column: 2;
+    width: fit-content;
+    margin-top: 0.4rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--peacock);
+    text-decoration: underline;
+    text-decoration-color: var(--rule-strong);
+    text-underline-offset: 0.25em;
+  }
   .svc {
     padding-block: var(--space-3xl);
   }

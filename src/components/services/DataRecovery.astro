@@ -1,0 +1,272 @@
+---
+/**
+ * Data recovery: a dedicated section on the Services page (anchor #data-recovery), linked from
+ * the data recovery entry in the service list. Enquiries go to the service desk number.
+ * The quote is a real Google review of the shop (src/data/reviews.json).
+ */
+import SectionHead from '@/components/SectionHead.astro';
+import WhatsAppGlyph from '@/components/icons/WhatsAppGlyph.astro';
+import { business } from '@/data/business';
+import { dataRecoveryEnquiry } from '@/lib/whatsapp';
+import reviews from '@/data/reviews.json';
+
+export interface Props {
+  index?: string;
+}
+const { index = '02' } = Astro.props;
+
+const media = [
+  { title: 'Laptop & desktop hard drives', body: 'Internal HDDs from laptops, desktops and all-in-ones.' },
+  { title: 'SSDs', body: 'SATA and NVMe solid-state drives.' },
+  { title: 'External hard drives', body: 'Portable USB hard disks and backup drives.' },
+  { title: 'Pen drives', body: 'USB flash drives of any brand.' },
+  { title: 'Memory cards', body: 'SD and microSD cards from cameras and phones.' },
+];
+
+const situations = [
+  'Files or folders deleted by mistake',
+  'Drive formatted or partition lost',
+  'Drive not detected or asking to be formatted',
+  'Laptop or PC that won’t start',
+  'Corrupted files and drives after a virus',
+];
+
+const steps = [
+  { title: 'Tell us or bring it in', body: 'Send a WhatsApp message or bring the drive or device to our store at Bhatia Chowk.' },
+  { title: 'We check the drive', body: 'We find out what can be recovered and tell you before we go ahead.' },
+  { title: 'Get your files back', body: 'Your recovered files are handed back on a drive or pen drive.' },
+];
+
+const quote = reviews.reviews.find((r) => /data recovery/i.test(r.text));
+const serviceTel = business.phones.find((p) => p.e164 === business.serviceWhatsapp.e164) ?? business.phones[0];
+---
+
+<section class="dr" id="data-recovery" aria-labelledby="dr-title">
+  <div class="container">
+    <SectionHead
+      index={index}
+      label="Data recovery"
+      id="dr-title"
+      title="Lost your files? Get them back."
+      intro="Quick and affordable recovery at low cost — from hard drives, SSDs, pen drives and memory cards."
+    />
+
+    <div class="dr__grid">
+      <div class="dr__main">
+        <h3 class="dr__h">What we recover from</h3>
+        <ul class="dr__media" role="list" data-reveal="stagger">
+          {
+            media.map((m) => (
+              <li>
+                <h4>{m.title}</h4>
+                <p>{m.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+
+        <h3 class="dr__h">When to come to us</h3>
+        <ul class="dr__situations" role="list" data-reveal="rise">
+          {situations.map((s) => <li>{s}</li>)}
+        </ul>
+
+        <h3 class="dr__h">How it works</h3>
+        <ol class="dr__steps" role="list" data-reveal="stagger">
+          {
+            steps.map((s, i) => (
+              <li>
+                <span class="dr__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <h4>{s.title}</h4>
+                  <p>{s.body}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <aside class="dr__side" aria-label="Get help with data recovery" data-reveal="rise">
+        <p class="dr__tagline">Quick and affordable recovery at low cost.</p>
+        <p class="dr__tip">
+          <strong>Lost something?</strong> Stop using the drive straight away — saving new files can overwrite what
+          is still recoverable.
+        </p>
+        <div class="dr__ctas">
+          <a class="btn btn--solid" href={dataRecoveryEnquiry()} target="_blank" rel="noopener" aria-describedby="wa-hint">
+            <WhatsAppGlyph /> WhatsApp {business.serviceWhatsapp.display}
+          </a>
+          <a class="btn btn--ghost" href={`tel:+${serviceTel.e164}`}>Call {serviceTel.display}</a>
+        </div>
+        {
+          quote && (
+            <figure class="dr__quote">
+              <blockquote>
+                <p>“{quote.text}”</p>
+              </blockquote>
+              <figcaption>
+                {quote.author} · <span>Google review, {quote.rating}★</span>
+              </figcaption>
+            </figure>
+          )
+        }
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .dr {
+    padding-block: var(--space-3xl);
+    background: var(--ivory-2);
+    scroll-margin-top: var(--nav-h);
+  }
+  .dr__grid {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+  .dr__h {
+    margin: var(--space-xl) 0 var(--space-m);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--peacock);
+  }
+  .dr__h:first-child {
+    margin-top: 0;
+  }
+  .dr__media {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    border-top: 1px solid var(--rule-strong);
+    border-left: 1px solid var(--rule-strong);
+  }
+  .dr__media li {
+    padding: var(--space-m);
+    border-right: 1px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule-strong);
+    background: var(--ivory);
+  }
+  .dr__media h4,
+  .dr__steps h4 {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .dr__media p,
+  .dr__steps p {
+    margin-top: 0.35rem;
+    color: var(--ink-soft);
+  }
+  .dr__situations {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .dr__situations li {
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--rule-strong);
+    background: var(--ivory);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  .dr__steps {
+    display: grid;
+    border-top: 1px solid var(--rule-strong);
+  }
+  .dr__steps li {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    gap: var(--space-s);
+    padding-block: var(--space-m);
+    border-bottom: 1px solid var(--rule);
+  }
+  .dr__n {
+    padding-top: 0.3rem;
+    font-family: var(--font-display);
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--peacock);
+  }
+
+  .dr__side {
+    align-self: start;
+    display: grid;
+    gap: var(--space-m);
+    padding: var(--space-l);
+    background: var(--peacock);
+    color: var(--ivory);
+  }
+  .dr__tagline {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .dr__tip {
+    padding-left: var(--space-s);
+    border-left: 2px solid var(--gold);
+    color: var(--on-dark-soft);
+  }
+  .dr__tip strong {
+    color: var(--ivory);
+  }
+  .dr__ctas {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .dr__ctas .btn {
+    justify-content: center;
+  }
+  .dr__ctas .btn--solid {
+    --btn-bg: var(--ivory);
+    --btn-fg: var(--charcoal);
+    --btn-border: var(--ivory);
+    --btn-sweep: var(--gold);
+    --btn-sweep-fg: var(--charcoal);
+  }
+  .dr__ctas .btn--ghost {
+    --btn-fg: var(--ivory);
+    --btn-border: var(--rule-on-dark);
+    --btn-sweep: var(--ivory);
+    --btn-sweep-fg: var(--charcoal);
+  }
+  .dr__ctas :global(svg) {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+  .dr__quote {
+    margin: 0;
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--rule-on-dark);
+  }
+  .dr__quote blockquote {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .dr__quote figcaption {
+    margin-top: 0.5rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .dr__quote figcaption span {
+    font-weight: 500;
+    color: var(--on-dark-soft);
+  }
+
+  @media (min-width: 1024px) {
+    .dr__grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+      column-gap: var(--space-2xl);
+    }
+    .dr__side {
+      position: sticky;
+      top: calc(var(--nav-h) + var(--space-l));
+    }
+  }
+</style>

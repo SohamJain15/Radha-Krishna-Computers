@@ -65,7 +65,7 @@ const arrow = '<path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor"
                   <p>{s.body}</p>
                   {s.href ? (
                     <a class="sg__ask" href={s.href}>
-                      See CCTV &amp; security
+                      {s.hrefLabel ?? 'Learn more'}
                       <svg viewBox="0 0 20 20" aria-hidden="true" set:html={arrow} />
                     </a>
                   ) : (

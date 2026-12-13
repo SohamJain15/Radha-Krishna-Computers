@@ -2,12 +2,15 @@
 import SplitWords from '@/components/SplitWords.astro';
 import WhatsAppGlyph from '@/components/icons/WhatsAppGlyph.astro';
 import { business } from '@/data/business';
-import { generalEnquiry } from '@/lib/whatsapp';
+import { generalEnquiry, serviceDeskEnquiry } from '@/lib/whatsapp';
 
 export interface Props {
   index?: string;
+  /** Main button goes to the service desk WhatsApp (Services page). */
+  service?: boolean;
 }
-const { index = '07' } = Astro.props;
+const { index = '07', service = false } = Astro.props;
+const wa = service ? business.serviceWhatsapp : business.whatsapp;
 ---
 
 <section class="contact on-dark" aria-labelledby="contact-title" data-theme="dark" data-wa-zone>
@@ -18,8 +21,8 @@ const { index = '07' } = Astro.props;
       <p class="contact__intro" data-reveal="rise">
         Message us on WhatsApp for a price, to check availability, or to arrange a visit to your site.
       </p>
-      <a class="btn btn--solid-light contact__wa" href={generalEnquiry()} target="_blank" rel="noopener" aria-describedby="wa-hint" data-reveal="rise" style="--d:120ms">
-        <WhatsAppGlyph /> Message {business.whatsapp.display} on WhatsApp
+      <a class="btn btn--solid-light contact__wa" href={service ? serviceDeskEnquiry() : generalEnquiry()} target="_blank" rel="noopener" aria-describedby="wa-hint" data-reveal="rise" style="--d:120ms">
+        <WhatsAppGlyph /> Message {wa.display} on WhatsApp
       </a>
     </div>
 

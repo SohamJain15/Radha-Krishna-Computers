@@ -35,6 +35,8 @@ export const business = {
    * ASSUMPTION pending client confirmation.
    */
   whatsapp: { display: '93218 20712', e164: '919321820712', confirmed: false },
+  /** Service desk WhatsApp: repairs, data recovery, AMC and other service enquiries (client request). */
+  serviceWhatsapp: { display: '82371 59850', e164: '918237159850' },
 
   emails: {
     sales: 'sales@radhekrishnacomputers.in',

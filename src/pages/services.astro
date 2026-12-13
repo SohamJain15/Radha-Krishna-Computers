@@ -4,14 +4,16 @@ import PageHeader from '@/components/PageHeader.astro';
 import SectionHead from '@/components/SectionHead.astro';
 import ServiceGroups from '@/components/services/ServiceGroups.astro';
 import SupportBand from '@/components/services/SupportBand.astro';
+import DataRecovery from '@/components/services/DataRecovery.astro';
 import ContactBand from '@/components/home/ContactBand.astro';
 import { sectors } from '@/data/company';
 ---
 
 <Base
-  title="Computer Repair, Networking, CCTV & AMC Services in Ulhasnagar"
-  description="Hardware repair, PC upgrades, data recovery, network design and support, CCTV, access control, intercoms and Annual Maintenance Contracts — from Radhe Krishna Computers, Ulhasnagar."
+  title="Computer Repair, Data Recovery & AMC Services in Ulhasnagar"
+  description="Laptop & PC repair, quick and affordable data recovery, networking, CCTV, access control and Annual Maintenance Contracts at Bhatia Chowk, Ulhasnagar."
   image="/media/video/cctv-office-poster.jpg"
+  serviceWhatsapp
 >
   <PageHeader
     crumbs={[
@@ -30,18 +32,19 @@ import { sectors } from '@/data/company';
   </PageHeader>
 
   <ServiceGroups />
-  <SupportBand />
+  <DataRecovery index="02" />
+  <SupportBand index="03" />
 
   <section class="sectors" aria-labelledby="sectors-title">
     <div class="container">
-      <SectionHead index="03" label="Who we work with" id="sectors-title" title="Sectors we serve." />
+      <SectionHead index="04" label="Who we work with" id="sectors-title" title="Sectors we serve." />
       <ul class="sectors__list" role="list" data-reveal="stagger">
         {sectors.map((s) => <li>{s}</li>)}
       </ul>
     </div>
   </section>
 
-  <ContactBand index="04" />
+  <ContactBand index="05" service />
 </Base>
 
 <style>

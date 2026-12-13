@@ -29,12 +29,15 @@ export const facts: Fact[] = [
 export interface Service {
   title: string;
   body: string;
+  /** Page or section with more on this service. */
+  href?: string;
+  hrefLabel?: string;
 }
 
 /** Profile p.6 — the nine listed services, in the profile's order, plus data recovery (p.5, client request). */
 export const services: Service[] = [
   { title: 'Hardware repair & replacement', body: 'Diagnosis, repair and like-for-like replacement of failed components in desktops, laptops and printers.' },
-  { title: 'Data recovery', body: 'Quick and affordable recovery at low cost — lost files brought back from hard drives, SSDs, pen drives and memory cards.' },
+  { title: 'Data recovery', body: 'Quick and affordable recovery at low cost — lost files brought back from hard drives, SSDs, pen drives and memory cards.', href: '/services#data-recovery', hrefLabel: 'More on data recovery' },
   { title: 'PC upgrades', body: 'More memory, faster SSD storage, new graphics or a new cabinet — extending the life of a machine you already own.' },
   { title: 'Network debugging', body: 'Tracing slow, dropping or unreachable connections back to the cable, switch, router or setting at fault.' },
   { title: 'Network support', body: 'Ongoing care for office networks: devices added, users moved, connectivity kept up.' },
@@ -156,7 +159,7 @@ export const serviceGroups: ServiceGroup[] = [
     image: 'installations/lift-dome',
     imageAlt: 'A dome camera installed inside a lift.',
     items: [
-      { ...svc('CCTV sales & service'), href: '/cctv-security' },
+      { ...svc('CCTV sales & service'), href: '/cctv-security', hrefLabel: 'See CCTV & security' },
       { title: 'Access control & biometric attendance', body: 'Controlled entry for doors and premises, and biometric attendance machines for staff.' },
       { title: 'Intercom, EPABX & telephone lines', body: 'Cabin and desk intercoms, office telephone exchanges and telephone line work.' },
     ],
