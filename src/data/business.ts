@@ -48,7 +48,6 @@ export const business = {
     sales: 'sales@radhekrishnacomputers.in',
     accounts: 'accounts@radhekrishnacomputers.in',
     admin: 'admin@radhekrishnacomputers.in',
-    general: 'radhekrishnacomputer@ymail.com',
   },
 
   /** Supplied by the client (Stage 7). */
