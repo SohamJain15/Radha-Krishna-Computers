@@ -32,17 +32,40 @@ const year = new Date().getFullYear();
 
     <div class="footer__col">
       <h2 class="footer__h">Contact</h2>
-      <ul role="list">
-        {business.phones.map((p) => <li><a href={`tel:+${p.e164}`}>{p.display}</a></li>)}
+      <ul role="list" class="footer__contact">
+        {
+          business.phones.map((p) => (
+            <li>
+              <a class="footer__row" href={`tel:+${p.e164}`}>
+                <span class="footer__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />
+                  </svg>
+                </span>
+                <span><span class="visually-hidden">Call </span>{p.display}</span>
+              </a>
+            </li>
+          ))
+        }
         <li>
-          <a class="footer__social" href={generalEnquiry()} target="_blank" rel="noopener" aria-describedby="wa-hint">
-            <span class="footer__icon footer__icon--wa"><WhatsAppGlyph /></span>WhatsApp
+          <a class="footer__row" href={generalEnquiry()} target="_blank" rel="noopener" aria-describedby="wa-hint">
+            <span class="footer__icon" aria-hidden="true"><WhatsAppGlyph /></span>
+            <span>WhatsApp</span>
           </a>
         </li>
-        <li><a href={`mailto:${business.emails.sales}`}>{business.emails.sales}</a></li>
         <li>
-          <a class="footer__social" href={business.social.instagram.url} target="_blank" rel="noopener">
-            <span class="footer__icon footer__icon--ig"><InstagramGlyph /></span>
+          <a class="footer__row" href={`mailto:${business.emails.sales}`}>
+            <span class="footer__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
+              </svg>
+            </span>
+            <span>{business.emails.sales}</span>
+          </a>
+        </li>
+        <li>
+          <a class="footer__row" href={business.social.instagram.url} target="_blank" rel="noopener">
+            <span class="footer__icon" aria-hidden="true"><InstagramGlyph /></span>
             <span>Instagram <span class="footer__handle">@{business.social.instagram.handle}</span></span>
           </a>
         </li>
@@ -90,31 +113,35 @@ const year = new Date().getFullYear();
     display: grid;
     gap: 0.15rem;
   }
-  /* Official marks in brand colours: WhatsApp green tile, Instagram gradient tile. */
-  .footer__col a.footer__social {
+  /* Contact rows: one icon per row, all in the same outlined chip so the column reads as a set.
+     WhatsApp and Instagram use their official glyphs, drawn in the site's palette. */
+  .footer__col a.footer__row {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.7rem;
   }
   .footer__icon {
     display: inline-grid;
     place-items: center;
     flex: none;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 0.45rem;
-    color: #fff;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--rule-on-dark);
+    border-radius: 50%;
+    color: var(--sage);
+    transition:
+      color var(--dur) var(--ease-out),
+      border-color var(--dur) var(--ease-out);
   }
   .footer__icon :global(svg) {
-    width: 1.05rem;
-    height: 1.05rem;
+    width: 0.95rem;
+    height: 0.95rem;
   }
-  .footer__icon--wa {
-    background: #25d366;
-    border-radius: 50%;
-  }
-  .footer__icon--ig {
-    background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+  @media (hover: hover) {
+    .footer__col a.footer__row:hover .footer__icon {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
   }
   .footer__handle {
     color: var(--on-dark-soft);
