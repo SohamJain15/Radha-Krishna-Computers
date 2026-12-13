@@ -13,7 +13,8 @@
     "predev": "node scripts/placeholders.mjs && node scripts/fetch-reviews.mjs",
     "prebuild": "node scripts/placeholders.mjs && node scripts/fetch-reviews.mjs",
     "placeholders": "node scripts/placeholders.mjs",
-    "reviews": "node scripts/fetch-reviews.mjs --force"
+    "reviews": "node scripts/fetch-reviews.mjs --force",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
