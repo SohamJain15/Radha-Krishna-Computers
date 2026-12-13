@@ -23,7 +23,7 @@ export const business = {
     experienceYears: 20, // "over 20 years of experience" — company profile p.3
   },
   /** "15 Years" badge — company profile p.3. Profile date not yet confirmed. */
-  yearsInBusiness: 15,
+  yearsInBusiness: 18,
 
   phones: [
     { display: '93218 20712', e164: '919321820712' },
