@@ -22,7 +22,7 @@ export const business = {
     credentials: 'Microsoft Certified, CCNA',
     experienceYears: 20, // "over 20 years of experience" — company profile p.3
   },
-  /** "15 Years" badge — company profile p.3. Profile date not yet confirmed. */
+  /** Years in business — confirmed by the owner as 18 (Dec 2026). */
   yearsInBusiness: 18,
 
   phones: [

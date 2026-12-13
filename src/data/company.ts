@@ -20,7 +20,7 @@ export interface Fact {
 
 /** Figures for the credibility section. All verified; see notes. */
 export const facts: Fact[] = [
-  { value: 15, label: 'Years in business', note: 'Company profile', count: true },
+  { value: 18, label: 'Years in business', note: 'Company profile', count: true },
   { value: 20, suffix: '+', label: 'Years of founder experience', note: 'Manoj S. Gupta — Microsoft Certified, CCNA', count: true },
   { value: 2, prefix: '1–', suffix: ' hr', label: 'Response from a logged complaint', note: 'Support commitment, company profile' },
   { value: 64, label: 'Cameras on a single industrial site', note: 'One of our completed installations', count: true },
