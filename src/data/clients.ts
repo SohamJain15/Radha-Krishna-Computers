@@ -21,7 +21,7 @@ export const clients: Client[] = [
   { name: 'Sohan Engineering', sector: 'Engineering', source: 'profile' },
   { name: 'Gopal Krishna Fabrics', sector: 'Textiles', source: 'profile' },
   { name: 'Ambernath Education Society', sector: 'Education', source: 'profile' },
-  { name: 'Stringer Pvt. Ltd.', sector: 'Corporate office', source: 'videos' },
+  { name: 'Stinger Drafting Pvt. Ltd.', sector: 'Steel detailing', source: 'videos', url: 'https://www.stingerdrafting.co.in' },
   { name: 'SK Industries', sector: 'Industrial', source: 'videos' },
   { name: 'Navkar Heights', sector: 'Residential', source: 'videos' },
   { name: 'Victoria Bliss', sector: 'Residential', source: 'videos' },
