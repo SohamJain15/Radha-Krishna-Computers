@@ -34,7 +34,7 @@ export interface Service {
 /** Profile p.6 — the nine listed services, in the profile's order, plus data recovery (p.5, client request). */
 export const services: Service[] = [
   { title: 'Hardware repair & replacement', body: 'Diagnosis, repair and like-for-like replacement of failed components in desktops, laptops and printers.' },
-  { title: 'Data recovery', body: 'Quick and affordable recovery of lost files from hard drives, SSDs, pen drives and memory cards — at a low cost.' },
+  { title: 'Data recovery', body: 'Quick and affordable recovery at low cost — lost files brought back from hard drives, SSDs, pen drives and memory cards.' },
   { title: 'PC upgrades', body: 'More memory, faster SSD storage, new graphics or a new cabinet — extending the life of a machine you already own.' },
   { title: 'Network debugging', body: 'Tracing slow, dropping or unreachable connections back to the cable, switch, router or setting at fault.' },
   { title: 'Network support', body: 'Ongoing care for office networks: devices added, users moved, connectivity kept up.' },

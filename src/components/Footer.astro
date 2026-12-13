@@ -5,6 +5,8 @@ import { primaryNav } from '@/data/navigation';
 import { categories } from '@/data/categories';
 import { business } from '@/data/business';
 import { generalEnquiry } from '@/lib/whatsapp';
+import WhatsAppGlyph from '@/components/icons/WhatsAppGlyph.astro';
+import InstagramGlyph from '@/components/icons/InstagramGlyph.astro';
 
 const year = new Date().getFullYear();
 ---
@@ -32,11 +34,16 @@ const year = new Date().getFullYear();
       <h2 class="footer__h">Contact</h2>
       <ul role="list">
         {business.phones.map((p) => <li><a href={`tel:+${p.e164}`}>{p.display}</a></li>)}
-        <li><a href={generalEnquiry()} target="_blank" rel="noopener" aria-describedby="wa-hint">WhatsApp</a></li>
+        <li>
+          <a class="footer__social" href={generalEnquiry()} target="_blank" rel="noopener" aria-describedby="wa-hint">
+            <span class="footer__icon footer__icon--wa"><WhatsAppGlyph /></span>WhatsApp
+          </a>
+        </li>
         <li><a href={`mailto:${business.emails.sales}`}>{business.emails.sales}</a></li>
         <li>
-          <a href={business.social.instagram.url} target="_blank" rel="noopener">
-            Instagram <span class="footer__handle">@{business.social.instagram.handle}</span>
+          <a class="footer__social" href={business.social.instagram.url} target="_blank" rel="noopener">
+            <span class="footer__icon footer__icon--ig"><InstagramGlyph /></span>
+            <span>Instagram <span class="footer__handle">@{business.social.instagram.handle}</span></span>
           </a>
         </li>
       </ul>
@@ -82,6 +89,32 @@ const year = new Date().getFullYear();
   .footer__col ul {
     display: grid;
     gap: 0.15rem;
+  }
+  /* Official marks in brand colours: WhatsApp green tile, Instagram gradient tile. */
+  .footer__col a.footer__social {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .footer__icon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 0.45rem;
+    color: #fff;
+  }
+  .footer__icon :global(svg) {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+  .footer__icon--wa {
+    background: #25d366;
+    border-radius: 50%;
+  }
+  .footer__icon--ig {
+    background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
   }
   .footer__handle {
     color: var(--on-dark-soft);
