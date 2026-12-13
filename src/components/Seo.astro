@@ -14,8 +14,8 @@ const fullTitle = title.includes(business.shortName) ? title : `${title} · ${bu
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
 
-// LocalBusiness structured data — only verified fields. Street address, hours and geo are added
-// once the client confirms them (see src/data/business.ts).
+// LocalBusiness structured data — only verified fields. Address and geo come from the Google
+// listing; hours are added once the client confirms them (see src/data/business.ts).
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ComputerStore',
@@ -28,10 +28,14 @@ const jsonLd = {
   founder: { '@type': 'Person', name: business.founder.name },
   address: {
     '@type': 'PostalAddress',
-    addressLocality: 'Ulhasnagar',
+    streetAddress: business.address.street,
+    postalCode: business.address.postalCode,
+    addressLocality: business.address.city,
     addressRegion: business.region,
     addressCountry: business.country,
   },
+  geo: { '@type': 'GeoCoordinates', latitude: business.maps.lat, longitude: business.maps.lng },
+  hasMap: business.maps.url,
   // Localities evidenced by the profile's client list and the project videos.
   areaServed: ['Ulhasnagar', 'Kalyan', 'Ambernath'],
   sameAs: [business.social.instagram.url],

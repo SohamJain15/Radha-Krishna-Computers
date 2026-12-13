@@ -1,0 +1,334 @@
+---
+/**
+ * Google reviews. The review cards are a Trustindex widget (free plan) that pulls the shop's
+ * Google reviews and refreshes daily — configure it at admin.trustindex.io (widget "website widget").
+ * The summary on the left (rating, count, links) and the fallback cards come from
+ * src/data/reviews.json: the fallback is shown only if the widget hasn't appeared a few seconds
+ * after the section scrolls into view (blocked script, offline, Trustindex down) and without JS.
+ */
+import SectionHead from '@/components/SectionHead.astro';
+import reviewsData from '@/data/reviews.json';
+import { business } from '@/data/business';
+
+export interface Props {
+  index?: string;
+}
+const { index = '07' } = Astro.props;
+
+/** Trustindex widget id, from the embed code it gives you. */
+const TRUSTINDEX_WIDGET = 'cd7e64f87fd7703e75369563bd6';
+
+interface Review {
+  author: string;
+  authorUrl: string | null;
+  authorPhoto: string | null;
+  rating: number | null;
+  text: string;
+  relativeTime: string | null;
+  url: string | null;
+}
+const data = reviewsData as {
+  placeId: string | null;
+  rating: number | null;
+  userRatingCount: number | null;
+  googleMapsUri: string | null;
+  reviews: Review[];
+};
+
+const listingUrl = data.googleMapsUri ?? business.maps.url;
+const writeUrl = data.placeId
+  ? `https://search.google.com/local/writereview?placeid=${data.placeId}`
+  : listingUrl;
+// Only positive reviews are featured; the full, unfiltered list is one click away on Google.
+const reviews = data.reviews.filter((r) => (r.rating ?? 0) >= 4).slice(0, 6);
+const rating = data.rating ?? 0;
+const pct = (n: number) => `${Math.max(0, Math.min(100, (n / 5) * 100))}%`;
+---
+
+<section class="reviews" aria-labelledby="reviews-title">
+  <div class="container">
+    <SectionHead
+      index={index}
+      label="Google reviews"
+      id="reviews-title"
+      title="What our customers say."
+      intro="Reviews left by customers on our Google Business listing."
+    />
+
+    <div class="reviews__grid">
+      <div class="reviews__summary" data-reveal="rise">
+        {
+          data.rating && (
+            <>
+              <p class="reviews__score">
+                {rating.toFixed(1)}
+                <span class="visually-hidden"> out of 5 stars</span>
+              </p>
+              <span class="stars stars--lg" style={`--fill:${pct(rating)}`} aria-hidden="true" />
+              {data.userRatingCount && (
+                <p class="reviews__count">
+                  Based on {data.userRatingCount} Google reviews
+                </p>
+              )}
+            </>
+          )
+        }
+        <div class="reviews__actions">
+          <a class="btn btn--solid" href={listingUrl} target="_blank" rel="noopener">
+            Read all reviews on Google<span class="visually-hidden"> (opens in a new tab)</span>
+          </a>
+          <a class="btn btn--ghost" href={writeUrl} target="_blank" rel="noopener">
+            Write a review<span class="visually-hidden"> (opens Google in a new tab)</span>
+          </a>
+        </div>
+        <p class="reviews__source">
+          <span class="reviews__g" aria-hidden="true">G</span> Reviews from Google
+        </p>
+      </div>
+
+      <div class="reviews__feed" data-reviews-feed>
+        <div class="reviews__widget" data-ti-slot>
+          <script is:inline defer async src={`https://cdn.trustindex.io/loader.js?${TRUSTINDEX_WIDGET}`}></script>
+        </div>
+      {
+        reviews.length > 0 && (
+          <ul class="reviews__list" role="list" data-ti-fallback>
+            {reviews.map((r) => (
+              <li class="review">
+                <span
+                  class="stars"
+                  style={`--fill:${pct(r.rating ?? 0)}`}
+                  role="img"
+                  aria-label={`${r.rating} out of 5 stars`}
+                />
+                <blockquote class="review__text">
+                  <p>{r.text}</p>
+                </blockquote>
+                <footer class="review__by">
+                  {r.authorPhoto ? (
+                    <img
+                      class="review__avatar"
+                      src={r.authorPhoto}
+                      alt=""
+                      width="40"
+                      height="40"
+                      loading="lazy"
+                      decoding="async"
+                      referrerpolicy="no-referrer"
+                    />
+                  ) : (
+                    <span class="review__avatar review__avatar--initial" aria-hidden="true">
+                      {r.author.charAt(0)}
+                    </span>
+                  )}
+                  <div>
+                    <cite class="review__author">
+                      {r.authorUrl ? (
+                        <a href={r.authorUrl} target="_blank" rel="noopener nofollow">
+                          {r.author}
+                        </a>
+                      ) : (
+                        r.author
+                      )}
+                    </cite>
+                    {r.relativeTime && <p class="review__time">{r.relativeTime} · on Google</p>}
+                  </div>
+                </footer>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Show the saved review cards only if the Trustindex widget hasn't rendered ~8 s after the
+  // section comes into view (the widget itself lazy-loads on visibility).
+  document.addEventListener('astro:page-load', () => {
+    const feed = document.querySelector<HTMLElement>('[data-reviews-feed]');
+    if (!feed) return;
+    const slot = feed.querySelector<HTMLElement>('[data-ti-slot]')!;
+    const rendered = () => !!slot.querySelector('.ti-widget, [class*="ti-widget"], iframe');
+    // Trustindex waits for the visitor's first scroll/mouse move, so it can arrive late:
+    // whenever it does, it replaces the fallback.
+    new MutationObserver(() => {
+      if (rendered()) feed.classList.remove('is-fallback');
+    }).observe(slot, { childList: true, subtree: true });
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      setTimeout(() => {
+        if (!rendered()) feed.classList.add('is-fallback');
+      }, 8000);
+    });
+    io.observe(feed);
+  });
+</script>
+
+<style>
+  .reviews {
+    padding-block: var(--space-3xl);
+  }
+  .reviews__grid {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  /* ---- Summary ---- */
+  .reviews__summary {
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: var(--space-xs);
+  }
+  .reviews__score {
+    font-family: var(--font-display);
+    font-size: var(--step-hero);
+    font-weight: 700;
+    letter-spacing: var(--tracking-display);
+    line-height: 0.9;
+    color: var(--peacock);
+    font-variant-numeric: tabular-nums;
+  }
+  .reviews__count {
+    font-size: var(--step-1);
+    color: var(--ink-soft);
+  }
+  .reviews__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-top: var(--space-m);
+  }
+  .reviews__source {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: var(--space-s);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .reviews__g {
+    display: inline-grid;
+    place-items: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 50%;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--peacock);
+  }
+
+  /* ---- Stars: a row of five, filled to --fill by a clipped overlay ---- */
+  .stars {
+    --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z'/%3E%3C/svg%3E");
+    position: relative;
+    display: inline-block;
+    width: calc(var(--size, 1.1rem) * 5);
+    height: var(--size, 1.1rem);
+    background: color-mix(in oklab, var(--charcoal) 18%, transparent);
+    -webkit-mask: var(--star) 0 0 / var(--size, 1.1rem) var(--size, 1.1rem) repeat-x;
+    mask: var(--star) 0 0 / var(--size, 1.1rem) var(--size, 1.1rem) repeat-x;
+  }
+  .stars::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: var(--fill, 100%);
+    background: #e0a526;
+  }
+  .stars--lg {
+    --size: 1.75rem;
+  }
+
+  /* ---- Trustindex widget, with saved cards as fallback ---- */
+  .reviews__feed {
+    min-width: 0;
+  }
+  :global(html.js) .reviews__feed:not(.is-fallback) [data-ti-fallback] {
+    display: none;
+  }
+  .reviews__feed.is-fallback .reviews__widget {
+    display: none;
+  }
+
+  /* ---- Review cards ---- */
+  .reviews__list {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .review {
+    display: grid;
+    gap: var(--space-s);
+    align-content: start;
+    padding: var(--space-m);
+    background: var(--ivory-2, var(--ivory));
+    border-top: 2px solid var(--sage);
+  }
+  .review__text {
+    margin: 0;
+  }
+  .review__text p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 7;
+    line-clamp: 7;
+    overflow: hidden;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+  .review__by {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: auto;
+  }
+  .review__avatar {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .review__avatar--initial {
+    display: grid;
+    place-items: center;
+    background: var(--peacock);
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--ivory);
+  }
+  .review__author {
+    font-family: var(--font-display);
+    font-style: normal;
+    font-weight: 650;
+  }
+  .review__author a {
+    color: inherit;
+  }
+  .review__time {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+
+  @media (min-width: 720px) {
+    .reviews__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .reviews__grid {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      column-gap: var(--space-2xl);
+    }
+      .reviews__summary {
+      position: sticky;
+      top: calc(var(--nav-h) + var(--space-l));
+    }
+  }
+</style>

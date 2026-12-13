@@ -29,3 +29,17 @@ export function getImage(key: string): ImageMetadata | undefined {
 export function hasImage(key: string): boolean {
   return registry.has(key);
 }
+
+/**
+ * Product photos that show a sibling model (the exact model had no photo anywhere online).
+ * MediaSlot labels these "Representative image". Sources: scripts/product-photo-sources.json.
+ */
+const REPRESENTATIVE = new Set([
+  'products/fingers-satin-1952n',
+  'products/hikvision-ds-d5024fc-c',
+  'products/hp-laserjet-tank-mfp-1020w',
+  'products/iball-23-8-hdmi',
+  'products/lg-32lr571c',
+  'products/geonix-20-hdmi',
+]);
+export const isRepresentative = (key: string): boolean => REPRESENTATIVE.has(key);

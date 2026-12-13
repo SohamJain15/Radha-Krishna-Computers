@@ -3,6 +3,14 @@ import SectionHead from '@/components/SectionHead.astro';
 import MediaSlot from '@/components/MediaSlot.astro';
 import { categories } from '@/data/categories';
 import { productsIn } from '@/data/products';
+import { hasImage } from '@/lib/images';
+
+// A category without its own photo shows an official packshot of one of its products (featured first).
+const packshotFor = (slug: (typeof categories)[number]['slug']) => {
+  const withPhoto = productsIn(slug).filter((p) => hasImage(`products/${p.id}`));
+  const p = withPhoto.find((x) => x.featured) ?? withPhoto[0];
+  return p ? `products/${p.id}` : undefined;
+};
 
 // Editorial grid: two large tiles for the categories with the deepest stock, then rows of three and two.
 const layout = ['xl', 'l', 'm', 'm', 'm', 'w', 'w'] as const;
@@ -25,17 +33,20 @@ const ratios = { xl: '16 / 11', l: '4 / 5', m: '4 / 5', w: '16 / 10' };
           const size = layout[i] ?? 'm';
           const count = productsIn(c.slug).length;
           const href = c.href ?? `/products/${c.slug}`;
+          const ownPhoto = hasImage(`categories/${c.slug}`) || !!c.fallbackImage;
+          const packshot = ownPhoto ? undefined : packshotFor(c.slug);
           return (
             <li class:list={['cat', `cat--${size}`]}>
               <a class="cat__link" href={href}>
                 <MediaSlot
                   imageKey={`categories/${c.slug}`}
-                  fallbackKey={c.fallbackImage}
+                  fallbackKey={c.fallbackImage ?? packshot}
+                  fit={packshot ? 'contain' : 'cover'}
                   alt={c.name}
                   label={c.name}
                   ratio={ratios[size]}
                   sizes={size === 'xl' ? '(min-width: 1024px) 58vw, 100vw' : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'}
-                  parallax={size === 'xl' || size === 'l' ? -0.1 : undefined}
+                  parallax={!packshot && (size === 'xl' || size === 'l') ? -0.1 : undefined}
                   class="cat__media"
                 />
                 <div class="cat__meta">

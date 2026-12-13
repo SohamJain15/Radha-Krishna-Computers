@@ -5,7 +5,7 @@
  * - Otherwise → a neutral placeholder at the same aspect ratio (no broken images, no stock photos).
  */
 import { Picture } from 'astro:assets';
-import { getImage } from '@/lib/images';
+import { getImage, isRepresentative } from '@/lib/images';
 import placeholders from '@/data/placeholders.json';
 
 export interface Props {
@@ -46,7 +46,8 @@ const {
   class: className,
 } = Astro.props;
 
-const usedKey = getImage(imageKey) ? imageKey : fallbackKey && getImage(fallbackKey) ? fallbackKey : undefined;
+const usedKey = [imageKey, fallbackKey].find((k) => k && getImage(k));
+const representative = !!usedKey && isRepresentative(usedKey);
 const image = usedKey ? getImage(usedKey) : undefined;
 // Inline blurred preview (scripts/placeholders.mjs), painted before the photograph arrives.
 const lqip = usedKey ? (placeholders as Record<string, string>)[usedKey] : undefined;
@@ -87,6 +88,7 @@ const usableWidths = image ? widths.filter((w) => w <= image.width).concat(width
       )
     }
   </div>
+  {representative && <span class="media-slot__generic">Representative image</span>}
   <slot />
 </figure>
 
@@ -138,6 +140,20 @@ const usableWidths = image ? widths.filter((w) => w <= image.width).concat(width
   }
   .media-slot--contain :global(.media-slot__img) {
     object-fit: contain;
+  }
+
+  .media-slot__generic {
+    position: absolute;
+    left: 0.6rem;
+    bottom: 0.6rem;
+    z-index: 1;
+    padding: 0.2rem 0.5rem;
+    background: color-mix(in oklab, var(--ivory) 88%, transparent);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-muted);
   }
 
   /* Placeholder: a fine technical grid with crop marks — reads as "reserved", not "broken". */

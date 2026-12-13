@@ -10,9 +10,10 @@
     "check": "astro check",
     "media": "node scripts/process-media.mjs",
     "audit:enquiries": "node scripts/audit-enquiries.mjs",
-    "predev": "node scripts/placeholders.mjs",
-    "prebuild": "node scripts/placeholders.mjs",
-    "placeholders": "node scripts/placeholders.mjs"
+    "predev": "node scripts/placeholders.mjs && node scripts/fetch-reviews.mjs",
+    "prebuild": "node scripts/placeholders.mjs && node scripts/fetch-reviews.mjs",
+    "placeholders": "node scripts/placeholders.mjs",
+    "reviews": "node scripts/fetch-reviews.mjs --force"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

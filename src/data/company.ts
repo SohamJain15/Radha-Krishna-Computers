@@ -31,9 +31,10 @@ export interface Service {
   body: string;
 }
 
-/** Profile p.6 — the nine listed services, in the profile's order. */
+/** Profile p.6 — the nine listed services, in the profile's order, plus data recovery (p.5, client request). */
 export const services: Service[] = [
   { title: 'Hardware repair & replacement', body: 'Diagnosis, repair and like-for-like replacement of failed components in desktops, laptops and printers.' },
+  { title: 'Data recovery', body: 'Quick and affordable recovery of lost files from hard drives, SSDs, pen drives and memory cards — at a low cost.' },
   { title: 'PC upgrades', body: 'More memory, faster SSD storage, new graphics or a new cabinet — extending the life of a machine you already own.' },
   { title: 'Network debugging', body: 'Tracing slow, dropping or unreachable connections back to the cable, switch, router or setting at fault.' },
   { title: 'Network support', body: 'Ongoing care for office networks: devices added, users moved, connectivity kept up.' },
@@ -133,7 +134,7 @@ export const serviceGroups: ServiceGroup[] = [
       svc('PC upgrades'),
       svc('Software & hardware installation'),
       svc('Troubleshooting'),
-      { title: 'Data recovery', body: 'Recovering files from failing or damaged storage, where the drive allows it.' },
+      svc('Data recovery'),
     ],
   },
   {
@@ -174,17 +175,13 @@ export const serviceGroups: ServiceGroup[] = [
   },
 ];
 
-/**
- * Team roles — profile p.12. Names and photographs are withheld until the client confirms the
- * team is happy to be published (docs/STAGE-1-INVENTORY-AND-PLAN.md §5). The founder is named
- * because the profile presents him publicly as the proprietor.
- */
-export const team: { role: string; tenure?: string }[] = [
-  { role: 'IT manager', tenure: '15 years of experience' },
-  { role: 'System administrator', tenure: 'With us for 12 years' },
-  { role: 'Technical support engineer', tenure: 'With us for 10 years' },
-  { role: 'Manager, accounts & audit', tenure: 'With us for 7 years' },
-  { role: 'Billing & accounts executive' },
+/** Team — company profile p.12, names published at the client's request. */
+export const team: { name: string; role: string; tenure?: string }[] = [
+  { name: 'Rupesh Gupta', role: 'IT manager', tenure: '15 years of experience' },
+  { name: 'Amit Sharma', role: 'System administrator', tenure: 'With us for 12 years' },
+  { name: 'Monu Gupta', role: 'Technical support engineer', tenure: 'With us for 10 years' },
+  { name: 'Vaishali Suryavanshi', role: 'Manager, accounts & audit', tenure: 'With us for 7 years' },
+  { name: 'Namrata Sutar', role: 'Billing & accounts executive' },
 ];
 
 /** Profile p.2 — what the company does, in its own terms. */

@@ -49,18 +49,35 @@ export const business = {
   },
 
   /**
-   * Address is in conflict between sources (see docs/STAGE-1-INVENTORY-AND-PLAN.md §5):
-   *  - profile:  Shop No. 11, Pritam Apartment, Near Bhatia Hospital, Bhatia Chowk, Ulhasnagar 421 0005
-   *  - videos:   Koshi Niwas, Shop No. 1 & 2, Near Bhatia Chowk, Ulhasnagar 421004
-   * Only the locality common to both is used until the client confirms.
+   * Address and map pin from the shop's Google Business listing (Dec 2026). This is the
+   * "Koshi Niwas" address on the project videos; the profile's Pritam Apartment address is older.
    */
   locality: 'Bhatia Chowk, Ulhasnagar',
   region: 'Maharashtra',
   country: 'IN',
-  address: { pending: true as const, street: null, postalCode: null },
+  address: {
+    pending: false as const,
+    street: 'Shop No. 1 & 2, Koshi Niwas, Near Fire Brigade, Bhatia Chowk',
+    city: 'Ulhasnagar',
+    postalCode: '421005',
+  },
 
   hours: { pending: true as const },
-  mapsUrl: { pending: true as const },
+
+  /** Google Maps listing. `cid` is the listing's customer id (works in maps.google.com/?cid=). */
+  maps: {
+    name: 'Radhe Krishna Computers & Security Solutions',
+    cid: '8371451312168599832',
+    lat: 19.2069201,
+    lng: 73.1637201,
+    /** Opens the listing (reviews, photos, directions) in Google Maps. */
+    url: 'https://maps.google.com/?cid=8371451312168599832',
+    /** Directions from the visitor's current location. */
+    directionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=19.2069201%2C73.1637201',
+    /** Keyless embed of the listing. */
+    embedUrl:
+      'https://maps.google.com/maps?q=Radhe+Krishna+Computers+%26+Security+Solutions,+Bhatia+Chowk,+Ulhasnagar&z=17&output=embed',
+  },
 } as const;
 
 export type Business = typeof business;

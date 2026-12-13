@@ -136,5 +136,90 @@
   "viewsonic-vx2480-shdj": {
     "page": "https://www.viewsonic.com/global/products/lcd/VX2480-SHDJ",
     "image": "https://www.viewsonic.com/vsAssetFile/global/img/slides/_lcd_display_%28new%29/VX2480-SHDJ/scaled/VX2480-shdj_F01%281%29_pc_m.jpg"
-  }
+  },
+  "dahua-22": {
+    "page": "https://www.flipkart.com/search?q=dahua 22 monitor",
+    "note": "Dahua DHI-LM22-A200 (Flipkart listing); downloaded 2026-12-13"
+  },
+  "dell-se2226hx": {
+    "page": "https://www.flipkart.com/search?q=dell SE2226HX",
+    "note": "Flipkart listing; downloaded 2026-12-13"
+  },
+  "fingers-satin-1952n": {
+    "page": "https://www.flipkart.com/search?q=fingers satin monitor",
+    "note": "Sibling model Satin-1957 (Flipkart); representative; downloaded 2026-12-13"
+  },
+  "fingers-satin-2150": {
+    "page": "https://www.flipkart.com/search?q=fingers satin 2150",
+    "note": "Flipkart listing; downloaded 2026-12-13"
+  },
+  "hikvision-ds-d5022qe-f": {
+    "page": "https://www.flipkart.com/search?q=hikvision DS-D5022QE-F",
+    "note": "Flipkart listing; downloaded 2026-12-13"
+  },
+  "hikvision-ds-d5024fc-c": {
+    "page": "https://www.flipkart.com/search?q=hikvision 24 monitor",
+    "note": "Hikvision 24in Full HD VA (Flipkart); representative; downloaded 2026-12-13"
+  },
+  "hp-laserjet-pro-1108": {
+    "page": "https://www.flipkart.com/search?q=hp laserjet pro p1108",
+    "note": "Flipkart listing; downloaded 2026-12-13"
+  },
+  "hp-laserjet-tank-mfp-1020w": {
+    "page": "https://www.flipkart.com/search?q=hp laserjet tank mfp",
+    "note": "LaserJet Tank MFP 1005, same body (Flipkart); representative; downloaded 2026-12-13"
+  },
+  "iball-23-8-hdmi": {
+    "page": "https://www.flipkart.com/search?q=iball pixelent 241",
+    "note": "iBall Pixelent 241 / Bird i238 (Flipkart); representative; downloaded 2026-12-13"
+  },
+  "iball-24-144hz": {
+    "page": "https://www.flipkart.com/search?q=iball pixelent 241",
+    "note": "iBall Pixelent 241 / Bird i238 (Flipkart); downloaded 2026-12-13"
+  },
+  "iball-21-5-hdmi": {
+    "page": "https://www.cmplstore.com/iball-bird-i22-led-monitor-2145-widescreen-frameless-ultra-slim-design-1920x1080-pixels-hdmivga-a-grade-panel-metal-stand-wall-mountable-3-year-warranty/B0-D11M-M8V9.html",
+    "note": "iBall Bird i22 21.45in (retailer listing); downloaded 2026-12-13"
+  },
+  "lenovo-l24-4c": {
+    "page": "https://www.flipkart.com/search?q=lenovo L24-4C",
+    "note": "Flipkart listing; downloaded 2026-12-13"
+  },
+  "lg-32lr571c": {
+    "page": "https://www.flipkart.com/search?q=lg 32 LR smart tv",
+    "note": "LG LR-series 32in (Flipkart); representative; downloaded 2026-12-13"
+  },
+  "tsc-te244": {
+    "page": "https://www.flipkart.com/search?q=tsc te244",
+    "note": "Flipkart listing; downloaded 2026-12-13"
+  },
+  "zebronics-a25fhd": {
+    "page": "https://www.flipkart.com/search?q=zebronics a25fhd",
+    "note": "Flipkart listing; downloaded 2026-12-13"
+  },
+  "zebster-18-5": {
+    "page": "https://www.flipkart.com/search?q=zebster 18.5 monitor",
+    "note": "Zebronics ZEB-E19HD 18.5in (Flipkart); downloaded 2026-12-13"
+  },
+  "geonix-gxtf-wvhdf22": {
+    "page": "https://www.flipkart.com/geonix-pc-monitor-22-inch-full-hd-va-panel-gxtf-wvhdf22/p/itm147c96caea3d6",
+    "note": "Flipkart listing; downloaded 2026-12-13"
+  },
+  "geonix-gxtf-wvhdf185": {
+    "page": "https://www.indiamart.com/proddetail/geonix-gxtf-wvhdf185-pc-monitor-2856520636391.html",
+    "note": "Cropped from seller listing image; downloaded 2026-12-13"
+  },
+  "geonix-20-hdmi": {
+    "page": "https://www.amazon.in/dp/B0BGXM2PHJ",
+    "note": "Geonix 19.5in HDMI monitor (Amazon); representative; downloaded 2026-12-13"
+  },
+  "punta-pixel20": {
+    "page": "https://www.puntaglobal.com/shop-page/computer-accessories/computer-cabinets/e-series-cabinets/punta-pixels-p-20hw-ultra-slim-48-26-cm-led-monitor/",
+    "note": "Punta Pixels P-20HW, official Punta site; downloaded 2026-12-13"
+  },
+  "punta-pixel22": {
+    "page": "https://www.indiamart.com/proddetail/p21hw-punta-22m-series-flat-panel-led-monitor-2850440264312.html",
+    "note": "Punta P-21HW 22in (seller listing); downloaded 2026-12-13"
+  },
+  "_note2": "Entries with a \"note\" came from retailer/seller listings, not the manufacturer; \"representative\" ones show a sibling model and are labelled \"Representative image\" on the site (src/lib/images.ts)."
 }

@@ -1,10 +1,20 @@
 ---
 /**
- * Brands set in type rather than as logo files: consistent, crisp at any size, and it avoids
- * implying an official partnership badge. A slow CSS marquee on wide screens; a static,
- * wrapping list for reduced motion.
+ * The manufacturers' own logos, shown in grey and in colour on hover. The heading says "supply &
+ * service", not "partner", until the client confirms partnerships (src/data/brands.ts). A brand
+ * without a logo file is set in type. A slow CSS marquee; a static, wrapping list for reduced motion.
  */
 import { brands, BRAND_HEADING } from '@/data/brands';
+
+const files = import.meta.glob<string>('/src/assets/brands/*.{svg,png}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+const items = brands.map((b) => ({
+  ...b,
+  src: b.logo ? files[`/src/assets/brands/${b.logo}`] : undefined,
+}));
 ---
 
 <section class="brands" aria-labelledby="brands-title">
@@ -13,12 +23,29 @@ import { brands, BRAND_HEADING } from '@/data/brands';
     <p class="brands__note">Supplied with the manufacturer’s warranty.</p>
   </div>
   <div class="brands__viewport">
-    <ul class="brands__track" role="list">
-      {brands.map((b) => <li>{b.name}</li>)}
-    </ul>
-    <ul class="brands__track" aria-hidden="true">
-      {brands.map((b) => <li>{b.name}</li>)}
-    </ul>
+    {
+      [false, true].map((copy) => (
+        <ul class="brands__track" role={copy ? undefined : 'list'} aria-hidden={copy ? 'true' : undefined}>
+          {items.map((b) => (
+            <li>
+              {b.src ? (
+                <img
+                  class="brands__logo"
+                  src={b.src}
+                  alt={copy ? '' : b.name}
+                  title={b.name}
+                  loading="lazy"
+                  decoding="async"
+                  style={`--ratio:${b.ratio ?? 4};--scale:${b.scale ?? 1}`}
+                />
+              ) : (
+                <span class="brands__word">{b.name}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      ))
+    }
   </div>
 </section>
 
@@ -59,13 +86,29 @@ import { brands, BRAND_HEADING } from '@/data/brands';
     animation: brands-marquee 48s linear infinite;
   }
   .brands__track li {
+    --logo-h: clamp(1.6rem, 1.2rem + 1.2vw, 2.4rem);
     display: flex;
     align-items: center;
+    height: calc(var(--logo-h) * 1.8);
+  }
+  .brands__logo {
+    display: block;
+    height: calc(var(--logo-h) * var(--scale, 1));
+    width: auto;
+    aspect-ratio: var(--ratio);
+    object-fit: contain;
+    filter: grayscale(1) contrast(1.1);
+    opacity: 0.62;
+    transition:
+      filter var(--dur) var(--ease-out),
+      opacity var(--dur) var(--ease-out);
+  }
+  .brands__word {
     font-family: var(--font-display);
-    font-size: var(--step-4);
-    font-weight: 700;
-    letter-spacing: -0.04em;
-    color: color-mix(in oklab, var(--charcoal) 82%, var(--ivory));
+    font-size: calc(var(--logo-h) * 1.05);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: color-mix(in oklab, var(--charcoal) 62%, var(--ivory));
     white-space: nowrap;
     transition: color var(--dur) var(--ease-out);
   }
@@ -80,7 +123,11 @@ import { brands, BRAND_HEADING } from '@/data/brands';
     .brands__viewport:hover .brands__track {
       animation-play-state: paused;
     }
-    .brands__track li:hover {
+    .brands__track li:hover .brands__logo {
+      filter: none;
+      opacity: 1;
+    }
+    .brands__track li:hover .brands__word {
       color: var(--peacock);
     }
   }

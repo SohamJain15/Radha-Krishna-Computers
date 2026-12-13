@@ -24,7 +24,7 @@ async function walk(dir) {
   return out;
 }
 
-const files = (await walk(ROOT)).filter((f) => !f.replaceAll('\\', '/').includes('/brand/'));
+const files = (await walk(ROOT)).filter((f) => !/\/brands?\//.test(f.replaceAll('\\', '/')));
 let existing = {};
 let outTime = 0;
 try {
