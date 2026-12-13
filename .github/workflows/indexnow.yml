@@ -1,18 +1,20 @@
 # Pings IndexNow (Bing, Yandex and others) with every sitemap URL after each successful
-# production deploy on Vercel. Vercel reports deploys to GitHub as deployment statuses.
+# production deploy on Vercel. Vercel reports each deploy to GitHub as a commit status
+# named "Vercel"; a successful one on main means the new version is live.
 # Can also be run by hand from the Actions tab.
 name: IndexNow
 
 on:
-  deployment_status:
+  status:
   workflow_dispatch:
 
 jobs:
   submit:
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.deployment_status.state == 'success' &&
-       github.event.deployment.environment == 'Production')
+      (github.event.context == 'Vercel' &&
+       github.event.state == 'success' &&
+       contains(github.event.branches.*.name, 'main'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
