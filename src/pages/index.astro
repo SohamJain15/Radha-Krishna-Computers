@@ -1,0 +1,53 @@
+---
+import Base from '@/layouts/Base.astro';
+import Hero from '@/components/home/Hero.astro';
+import Credibility from '@/components/home/Credibility.astro';
+import Categories from '@/components/home/Categories.astro';
+import Featured from '@/components/home/Featured.astro';
+import CctvShowcase from '@/components/home/CctvShowcase.astro';
+import Services from '@/components/home/Services.astro';
+import Brands from '@/components/home/Brands.astro';
+import WhyUs from '@/components/home/WhyUs.astro';
+import ContactBand from '@/components/home/ContactBand.astro';
+---
+
+<Base
+  title="Radhe Krishna Computers — Computers, Networking & CCTV in Ulhasnagar"
+  description="Computer hardware, printers, networking, CCTV installation, biometric and access control, and annual maintenance — from our store at Bhatia Chowk, Ulhasnagar."
+  overlayNav
+>
+  <!--
+    The "curtain": on wide screens the hero stays pinned while the credibility section slides
+    up over it. The wrapper ends after that section, so the hero releases and scrolls away.
+  -->
+  <div class="curtain">
+    <Hero />
+    <Credibility />
+  </div>
+  <Categories />
+  <Featured />
+  <CctvShowcase />
+  <Services />
+  <Brands />
+  <WhyUs />
+  <ContactBand />
+</Base>
+
+<style>
+  /* Scroll timeline for the hero's recede effect (see Hero.astro). */
+  .curtain {
+    timeline-scope: --curtain;
+  }
+  .curtain :global([data-curtain-next]) {
+    view-timeline-name: --curtain;
+  }
+  @media (min-width: 1024px) and (min-height: 640px) {
+    .curtain > :global(.hero[data-hero]) {
+      position: sticky;
+      top: 0;
+    }
+    .curtain :global([data-curtain-next]) {
+      box-shadow: 0 -2.5rem 4rem -1.5rem color-mix(in oklab, var(--peacock-night) 55%, transparent);
+    }
+  }
+</style>

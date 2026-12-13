@@ -1,0 +1,191 @@
+---
+/**
+ * Enquiry-based combinations (src/data/bundles.ts). No prices: each card opens a WhatsApp
+ * message with the questions we'd ask anyway.
+ */
+import SectionHead from './SectionHead.astro';
+import WhatsAppGlyph from './icons/WhatsAppGlyph.astro';
+import type { Bundle } from '@/data/bundles';
+import { bundleEnquiry } from '@/lib/whatsapp';
+
+export interface Props {
+  bundles: Bundle[];
+  index?: string;
+  title?: string;
+  intro?: string;
+}
+const {
+  bundles,
+  index = '03',
+  title = 'Or let us put it together.',
+  intro = 'Tell us what the setup is for and we’ll suggest a combination from what we supply and install — priced on the day, no fixed packages.',
+} = Astro.props;
+---
+
+<section class="bundles" id="bundles" aria-labelledby="bundles-title">
+  <div class="container">
+    <SectionHead index={index} label="Combinations" id="bundles-title" title={title} intro={intro} />
+    <ol class:list={['bundles__grid', { 'bundles__grid--few': bundles.length < 3, 'bundles__grid--single': bundles.length === 1 }]} role="list" data-reveal="stagger">
+      {
+        bundles.map((b, i) => (
+          <li class="bundle">
+            <span class="bundle__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="bundle__name">{b.name}</h3>
+            <p class="bundle__summary">{b.summary}</p>
+            <ul class="bundle__includes" role="list" aria-label={`${b.name} can include`}>
+              {b.includes.map((x) => <li>{x}</li>)}
+            </ul>
+            <div class="bundle__actions">
+              <a class="btn btn--solid" href={bundleEnquiry(b)} target="_blank" rel="noopener" aria-describedby="wa-hint">
+                <WhatsAppGlyph /> Ask about this
+                <span class="visually-hidden"> {b.name}</span>
+              </a>
+              {b.href && <a class="bundle__more" href={b.href}>Plan it on the CCTV page</a>}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .bundles {
+    padding-block: var(--space-3xl);
+    background: var(--ivory-2);
+    border-top: 1px solid var(--rule);
+  }
+  .bundles__grid {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .bundle {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    padding: var(--space-l) var(--space-l) var(--space-l);
+    background: var(--ivory);
+    border: 1px solid var(--rule);
+    border-top: 2px solid var(--peacock);
+    overflow: hidden;
+    transition:
+      translate 500ms var(--ease-out),
+      box-shadow 500ms var(--ease-out);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .bundle:hover {
+      translate: 0 -4px;
+      box-shadow: 0 1.25rem 2.5rem -1.5rem color-mix(in oklab, var(--peacock-night) 35%, transparent);
+    }
+  }
+  .bundle__num {
+    position: absolute;
+    top: var(--space-s);
+    right: var(--space-m);
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: color-mix(in oklab, var(--sage) 55%, var(--ivory));
+  }
+  .bundle__name {
+    padding-right: 3.5rem;
+    font-size: var(--step-2);
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+  .bundle__summary {
+    color: var(--ink-soft);
+  }
+  .bundle__includes {
+    display: grid;
+    gap: 0;
+    margin-block: var(--space-xs) var(--space-s);
+    border-top: 1px solid var(--rule);
+  }
+  .bundle__includes li {
+    position: relative;
+    padding: 0.55rem 0 0.55rem 1.2rem;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.9375rem;
+  }
+  .bundle__includes li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.05rem;
+    width: 0.4rem;
+    height: 0.4rem;
+    background: var(--gold);
+  }
+  .bundle__actions {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-m);
+  }
+  .bundle__actions .btn :global(svg) {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+  .bundle__more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--peacock);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  @media (min-width: 768px) {
+    .bundles__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  /* One combination: a full-width strip rather than a lone card. */
+  @media (min-width: 768px) {
+    .bundles__grid--single {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (min-width: 1024px) {
+    .bundles__grid--single .bundle {
+      display: grid;
+      grid-template-columns: 4fr 5fr 3fr;
+      column-gap: var(--space-xl);
+      align-items: start;
+      padding: var(--space-xl);
+    }
+    .bundles__grid--single .bundle__name,
+    .bundles__grid--single .bundle__summary {
+      grid-column: 1;
+    }
+    .bundles__grid--single .bundle__includes {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      margin: 0;
+    }
+    .bundles__grid--single .bundle__actions {
+      grid-column: 3;
+      grid-row: 1 / span 3;
+      margin-top: 0;
+      align-self: center;
+    }
+    .bundles__grid--single .bundle__num {
+      display: none;
+    }
+  }
+  @media (min-width: 1280px) {
+    .bundles__grid:not(.bundles__grid--few) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .bundles__grid:not(.bundles__grid--few) .bundle {
+      padding: var(--space-l) var(--space-m);
+    }
+  }
+</style>

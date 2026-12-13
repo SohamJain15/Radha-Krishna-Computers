@@ -1,0 +1,138 @@
+---
+import SplitWords from '@/components/SplitWords.astro';
+import WhatsAppGlyph from '@/components/icons/WhatsAppGlyph.astro';
+import { business } from '@/data/business';
+import { generalEnquiry } from '@/lib/whatsapp';
+
+export interface Props {
+  index?: string;
+}
+const { index = '07' } = Astro.props;
+---
+
+<section class="contact on-dark" aria-labelledby="contact-title" data-theme="dark" data-wa-zone>
+  <div class="container contact__grid">
+    <div class="contact__lead">
+      <p class="eyebrow contact__eyebrow">{index} — Contact</p>
+      <h2 id="contact-title" class="contact__title" data-reveal="words"><SplitWords text="Tell us what you need." /></h2>
+      <p class="contact__intro" data-reveal="rise">
+        Message us on WhatsApp for a price, to check availability, or to arrange a visit to your site.
+      </p>
+      <a class="btn btn--solid-light contact__wa" href={generalEnquiry()} target="_blank" rel="noopener" aria-describedby="wa-hint" data-reveal="rise" style="--d:120ms">
+        <WhatsAppGlyph /> Message {business.whatsapp.display} on WhatsApp
+      </a>
+    </div>
+
+    <dl class="contact__details" data-reveal="stagger">
+      <div>
+        <dt>Call</dt>
+        <dd>
+          {business.phones.map((p) => <a href={`tel:+${p.e164}`}>{p.display}</a>)}
+        </dd>
+      </div>
+      <div>
+        <dt>Email</dt>
+        <dd>
+          <a href={`mailto:${business.emails.sales}`}>{business.emails.sales}</a>
+          <a href={`mailto:${business.emails.general}`}>{business.emails.general}</a>
+        </dd>
+      </div>
+      <div>
+        <dt>Visit</dt>
+        <dd>
+          <span>Near {business.locality}</span>
+          <span>{business.region}, India</span>
+        </dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .contact {
+    padding-block: var(--space-3xl);
+    background: var(--peacock);
+    color: var(--ivory);
+  }
+  .contact__grid {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+  .contact__eyebrow {
+    color: var(--gold);
+  }
+  .contact__title {
+    margin-top: var(--space-m);
+    font-size: var(--step-5);
+    letter-spacing: var(--tracking-display);
+    line-height: 0.98;
+  }
+  .contact__intro {
+    margin-top: var(--space-m);
+    max-width: 38ch;
+    font-size: var(--step-1);
+    color: var(--on-dark-soft);
+  }
+  .contact__wa {
+    margin-top: var(--space-l);
+    white-space: normal;
+  }
+  .contact__wa :global(svg) {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+  .contact__details {
+    display: grid;
+    align-content: end;
+    border-top: 1px solid var(--rule-on-dark);
+  }
+  .contact__details > div {
+    display: grid;
+    grid-template-columns: 5rem 1fr;
+    gap: var(--space-s);
+    padding-block: var(--space-m);
+    border-bottom: 1px solid var(--rule-on-dark);
+  }
+  .contact__details dt {
+    font-family: var(--font-display);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--sage);
+    padding-top: 0.2rem;
+  }
+  .contact__details dd {
+    margin: 0;
+    display: grid;
+    gap: 0.25rem;
+    font-size: var(--step-1);
+    overflow-wrap: anywhere;
+  }
+  .contact__details a {
+    width: fit-content;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 500ms var(--ease-out);
+  }
+  @media (hover: hover) {
+    .contact__details a:hover {
+      background-size: 100% 1px;
+    }
+  }
+
+  @media (max-width: 479px) {
+    .contact__details > div {
+      grid-template-columns: 1fr;
+      gap: var(--space-2xs);
+    }
+    .contact__details dd {
+      font-size: 1.0625rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .contact__grid {
+      grid-template-columns: 7fr 5fr;
+      column-gap: var(--space-3xl);
+    }
+  }
+</style>

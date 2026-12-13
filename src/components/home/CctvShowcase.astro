@@ -1,0 +1,191 @@
+---
+/**
+ * Security showcase — the site's one dark editorial spread before the footer.
+ * Three real installation clips at staggered heights; on desktop each drifts at its own
+ * depth (data-parallax on the wrapper) as the section scrolls past — no pinning, no hijacking.
+ */
+import SectionHead from '@/components/SectionHead.astro';
+import LoopVideo from '@/components/LoopVideo.astro';
+import { securityCapabilities } from '@/data/company';
+import { siteVisitEnquiry } from '@/lib/whatsapp';
+
+const siteVisit = siteVisitEnquiry();
+---
+
+<section class="cctv on-dark" aria-labelledby="cctv-title" data-theme="dark">
+  <div class="container">
+    <SectionHead
+      index="04"
+      label="Security"
+      id="cctv-title"
+      tone="dark"
+      title="Cameras placed with intent."
+      intro="We survey the site, plan each camera position, run the cabling and hand over a system that records around the clock — for factories, offices, residential buildings and homes."
+    />
+
+    <div class="cctv__reel">
+      <div class="cctv__clip cctv__clip--a" data-parallax="0.06" style="--p:0.06">
+        <LoopVideo
+          video="cctvIndustrial"
+          caption="Industrial shed — dome and bullet cameras along the roof columns. 64 cameras on this site."
+        />
+      </div>
+      <div class="cctv__clip cctv__clip--b" data-parallax="-0.16" style="--p:-0.16">
+        <LoopVideo
+          video="cctvOffice"
+          caption="Office fit-out — cabling, network racks, ceiling cameras and access points."
+          delay={120}
+        />
+      </div>
+      <div class="cctv__clip cctv__clip--c" data-parallax="0.1" style="--p:0.1">
+        <LoopVideo
+          video="cctvBuilding"
+          caption="Residential building — shopfront bullets and dome cameras inside the lifts."
+          delay={240}
+        />
+      </div>
+    </div>
+
+    <ul class="cctv__caps" role="list" data-reveal="stagger">
+      {
+        securityCapabilities.map((c, i) => (
+          <li>
+            <span class="cctv__cap-num">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{c.title}</h3>
+            <p>{c.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="cctv__ctas" data-reveal="rise">
+      <a class="btn btn--solid-light" href="/cctv-security">
+        Explore CCTV Solutions
+        <svg class="btn__arrow" viewBox="0 0 20 20" aria-hidden="true"
+          ><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg
+        >
+      </a>
+      <a class="btn btn--ghost-light" href={siteVisit} target="_blank" rel="noopener" aria-describedby="wa-hint">Ask about a site visit</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cctv {
+    position: relative;
+    padding-block: var(--space-3xl);
+    background: var(--peacock-night);
+    color: var(--ivory);
+    overflow: hidden;
+  }
+  .cctv::before {
+    /* A single feather-blue hairline grid in the upper corner: a nod to camera coverage plans. */
+    content: '';
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: min(46rem, 70vw);
+    height: 30rem;
+    background-image:
+      linear-gradient(color-mix(in oklab, var(--feather) 9%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in oklab, var(--feather) 9%, transparent) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse at 100% 0%, #000 10%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse at 100% 0%, #000 10%, transparent 70%);
+    pointer-events: none;
+  }
+  .cctv :global(.section-head__title) {
+    color: var(--ivory);
+  }
+
+  .cctv__reel {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(70vw, 18rem);
+    gap: var(--space-s);
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 0 var(--gutter) var(--space-s);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .cctv__reel::-webkit-scrollbar {
+    display: none;
+  }
+  .cctv__clip {
+    scroll-snap-align: start;
+  }
+  .cctv__reel :global(.loop-video__frame) {
+    aspect-ratio: 4 / 5 !important;
+  }
+
+  .cctv__caps {
+    display: grid;
+    gap: 0;
+    margin-top: var(--space-2xl);
+    border-top: 1px solid var(--rule-on-dark);
+  }
+  .cctv__caps li {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    column-gap: var(--space-s);
+    padding-block: var(--space-m);
+    border-bottom: 1px solid var(--rule-on-dark);
+  }
+  .cctv__cap-num {
+    grid-row: span 2;
+    padding-top: 0.2rem;
+    font-family: var(--font-display);
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--sage);
+  }
+  .cctv__caps h3 {
+    font-size: var(--step-1);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  .cctv__caps p {
+    margin-top: 0.3rem;
+    font-size: 0.9375rem;
+    color: var(--on-dark-soft);
+  }
+  .cctv__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-xl);
+  }
+
+  @media (min-width: 768px) {
+    .cctv__reel {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-columns: auto;
+      gap: var(--space-l);
+      margin-inline: 0;
+      padding: 0;
+      overflow: visible;
+      align-items: start;
+    }
+    .cctv__clip--b {
+      margin-top: var(--space-3xl);
+    }
+    .cctv__clip--c {
+      margin-top: var(--space-xl);
+    }
+    .cctv__caps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-xl);
+    }
+  }
+  @media (min-width: 1024px) {
+    .cctv__reel {
+      grid-template-columns: 5fr 4fr 4fr;
+      gap: var(--space-xl);
+    }
+    .cctv__caps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

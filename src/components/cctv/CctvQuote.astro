@@ -1,0 +1,366 @@
+---
+/**
+ * CCTV quotation enquiry builder (brief, Phase 7). Five questions build a structured WhatsApp
+ * message, shown live before sending. It never calculates a price or a quotation: the message
+ * asks the team for one.
+ *
+ * Without JavaScript the send link still opens a valid (unspecified) enquiry.
+ */
+import WhatsAppGlyph from '@/components/icons/WhatsAppGlyph.astro';
+import { propertyGroups, cameraCounts, coverageOptions, installationOptions, LOCATION_HINT, type Option } from '@/data/cctv-enquiry';
+import { cctvEnquiry, cctvEnquiryMessage } from '@/lib/whatsapp';
+import { business } from '@/data/business';
+
+const steps: { name: string; title: string; groups: { label?: string; options: Option[] }[] }[] = [
+  { name: 'property', title: 'What kind of premises?', groups: propertyGroups },
+  { name: 'cameras', title: 'Roughly how many cameras?', groups: [{ options: cameraCounts }] },
+  { name: 'coverage', title: 'Indoors, outdoors or both?', groups: [{ options: coverageOptions }] },
+  { name: 'installation', title: 'Do you need installation?', groups: [{ options: installationOptions }] },
+];
+const message = cctvEnquiryMessage({});
+---
+
+<section class="quote" id="quote" aria-labelledby="quote-title" data-wa-zone>
+  <div class="container quote__layout">
+    <header class="quote__head">
+      <p class="eyebrow quote__index"><span>04</span><span class="quote__rule" aria-hidden="true"></span><span>Plan your system</span></p>
+      <h2 class="quote__title" id="quote-title" data-reveal="rise">Tell us about the site. We’ll come back with a quotation.</h2>
+      <p class="quote__intro" data-reveal="rise" style="--d:120ms">
+        Answer what you can — every question is optional. Your answers become a WhatsApp message you can read and edit before
+        it’s sent. We quote after understanding the site, so there are no prices here.
+      </p>
+    </header>
+
+    <form class="quote__form" data-quote novalidate>
+      {
+        steps.map((s, i) => (
+          <fieldset class="quote__step">
+            <legend>
+              <span class="quote__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              {s.title}
+            </legend>
+            {s.groups.map((g) => (
+              <div class="quote__group">
+                {g.label && <p class="quote__group-label">{g.label}</p>}
+                <div class="quote__chips">
+                  {g.options.map((o) => (
+                    <label class="qchip">
+                      <input type="radio" name={s.name} value={o.value} />
+                      <span>{o.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </fieldset>
+        ))
+      }
+
+      <fieldset class="quote__step">
+        <legend><span class="quote__num" aria-hidden="true">05</span>Where is it?</legend>
+        <label class="visually-hidden" for="quote-location">Area or locality</label>
+        <input class="quote__input" id="quote-location" name="location" type="text" maxlength="80" autocomplete="off" placeholder={LOCATION_HINT} />
+        <p class="quote__hint">Just the area. Please don’t send a full address or site layout here.</p>
+      </fieldset>
+
+      <fieldset class="quote__step">
+        <legend><span class="quote__num" aria-hidden="true">06</span>Anything else? <em>Optional</em></legend>
+        <label class="visually-hidden" for="quote-notes">Anything else we should know</label>
+        <textarea class="quote__input quote__textarea" id="quote-notes" name="notes" rows="3" maxlength="300" placeholder="e.g. need night coverage of the gate, want to view cameras on my phone"></textarea>
+      </fieldset>
+
+      <button class="quote__reset" type="reset">Clear answers</button>
+    </form>
+
+    <aside class="quote__preview" aria-labelledby="quote-preview-title">
+      <div class="quote__sticky">
+        <p class="quote__preview-label" id="quote-preview-title">Your message</p>
+        <div class="quote__bubble">
+          <pre class="quote__message" data-quote-message aria-live="polite">{message}</pre>
+        </div>
+        <a class="btn btn--solid quote__send" href={cctvEnquiry({})} target="_blank" rel="noopener" aria-describedby="wa-hint" data-quote-link>
+          <WhatsAppGlyph /> Send on WhatsApp
+        </a>
+        <p class="quote__small">
+          Opens WhatsApp to {business.whatsapp.display}. Nothing is sent until you press send there.
+        </p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script>
+  import { cctvEnquiry, cctvEnquiryMessage, type CctvEnquiry } from '@/lib/whatsapp';
+
+  document.addEventListener('astro:page-load', () => {
+    const form = document.querySelector<HTMLFormElement>('[data-quote]');
+    if (!form) return;
+    const out = document.querySelector<HTMLElement>('[data-quote-message]')!;
+    const link = document.querySelector<HTMLAnchorElement>('[data-quote-link]')!;
+
+    const read = (): CctvEnquiry => {
+      const d = new FormData(form);
+      const v = (k: string) => (d.get(k) as string | null) ?? undefined;
+      return {
+        property: v('property'),
+        cameras: v('cameras'),
+        coverage: v('coverage'),
+        installation: v('installation'),
+        location: v('location'),
+        notes: v('notes'),
+      };
+    };
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const e = read();
+        out.textContent = cctvEnquiryMessage(e);
+        link.href = cctvEnquiry(e);
+      });
+    };
+    const onReset = () => setTimeout(update); // after the form has cleared
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    form.addEventListener('reset', onReset);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    update(); // restores answers kept by the browser (back/forward)
+  });
+</script>
+
+<style>
+  .quote {
+    padding-block: var(--space-3xl);
+    background: var(--ivory-2);
+    scroll-margin-top: var(--nav-h);
+  }
+  .quote__layout {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .quote__index {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--ink-muted);
+  }
+  .quote__index span:first-child {
+    color: var(--peacock);
+  }
+  .quote__rule {
+    width: 2.5rem;
+    height: 1px;
+    background: var(--rule-strong);
+  }
+  .quote__title {
+    margin-top: var(--space-m);
+    max-width: 18ch;
+    font-size: var(--step-4);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.04;
+  }
+  .quote__intro {
+    margin-top: var(--space-m);
+    max-width: 52ch;
+    color: var(--ink-soft);
+  }
+
+  .quote__form {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+  .quote__step {
+    min-width: 0;
+    margin: 0;
+    padding: var(--space-l) 0;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .quote__step legend {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    float: left; /* lets the legend sit inside the padding like a heading */
+    width: 100%;
+    margin-bottom: var(--space-s);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  .quote__step legend + * {
+    clear: both;
+  }
+  .quote__step legend em {
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-style: normal;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--ink-muted);
+  }
+  .quote__num {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--peacock);
+    font-variant-numeric: tabular-nums;
+  }
+  .quote__group + .quote__group {
+    margin-top: var(--space-s);
+  }
+  .quote__group-label {
+    margin-bottom: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .quote__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .qchip {
+    position: relative;
+    display: inline-flex;
+    cursor: pointer;
+  }
+  .qchip input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .qchip span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid var(--rule-strong);
+    background: var(--ivory);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    transition:
+      border-color var(--dur) var(--ease-out),
+      background-color var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out);
+  }
+  .qchip input:checked + span {
+    border-color: var(--peacock);
+    background: var(--peacock);
+    color: var(--ivory);
+  }
+  .qchip input:focus-visible + span {
+    outline: 2px solid var(--peacock);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .qchip:hover input:not(:checked) + span {
+      border-color: var(--peacock);
+      color: var(--peacock);
+    }
+  }
+  .quote__input {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    background: var(--ivory);
+    font: inherit;
+    color: var(--charcoal);
+    transition: border-color var(--dur) var(--ease-out);
+  }
+  .quote__input::placeholder {
+    color: var(--ink-muted);
+  }
+  .quote__input:focus {
+    outline: none;
+    border-color: var(--peacock);
+    box-shadow: 0 0 0 1px var(--peacock);
+  }
+  .quote__textarea {
+    resize: vertical;
+    line-height: 1.5;
+  }
+  .quote__hint {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+  }
+  .quote__reset {
+    justify-self: start;
+    min-height: 2.75rem;
+    margin-top: var(--space-s);
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--peacock);
+    text-decoration: underline;
+    text-decoration-color: var(--rule-strong);
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+  }
+
+  .quote__preview-label {
+    font-family: var(--font-display);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .quote__bubble {
+    margin-top: var(--space-s);
+    padding: var(--space-m);
+    background: var(--ivory);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--sage);
+  }
+  .quote__message {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--charcoal);
+  }
+  .quote__send {
+    width: 100%;
+    justify-content: center;
+    margin-top: var(--space-m);
+  }
+  .quote__send :global(svg) {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+  .quote__small {
+    margin-top: var(--space-xs);
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+
+  @media (min-width: 1024px) {
+    .quote__layout {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: var(--space-2xl);
+    }
+    .quote__head {
+      grid-column: 1 / -1;
+    }
+    .quote__sticky {
+      position: sticky;
+      top: calc(var(--nav-h) + var(--space-m));
+    }
+  }
+</style>

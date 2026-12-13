@@ -1,0 +1,143 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import CategoryNav from '@/components/CategoryNav.astro';
+import Catalogue from '@/components/Catalogue.astro';
+import SuppliedToOrder from '@/components/SuppliedToOrder.astro';
+import MediaSlot from '@/components/MediaSlot.astro';
+import Bundles from '@/components/Bundles.astro';
+import ContactBand from '@/components/home/ContactBand.astro';
+import { categories, type Category } from '@/data/categories';
+import { productsIn } from '@/data/products';
+import { bundles } from '@/data/bundles';
+import { business } from '@/data/business';
+import { PRICE_DISCLAIMER } from '@/lib/price';
+import { hasImage } from '@/lib/images';
+
+// CCTV has its own page (/cctv-security); every other category gets one here.
+export const getStaticPaths = (() =>
+  categories.filter((c) => !c.href).map((c) => ({ params: { category: c.slug }, props: { category: c } }))) satisfies GetStaticPaths;
+
+const { category } = Astro.props as { category: Category };
+const items = productsIn(category.slug);
+// Stocked categories point on to combinations; for to-order categories the panel above already is one.
+const related = category.stocked ? bundles.filter((b) => b.categories.includes(category.slug)) : [];
+const n = (i: number) => String(i).padStart(2, '0');
+
+// Header picture: the category photograph if there is one, else its fallback shop photo, else an
+// official packshot of one of its products (featured first), shown whole on white.
+const withPhoto = productsIn(category.slug).filter((p) => hasImage(`products/${p.id}`));
+const packshot =
+  !hasImage(`categories/${category.slug}`) && !category.fallbackImage
+    ? (withPhoto.find((p) => p.featured) ?? withPhoto[0])
+    : undefined;
+---
+
+<Base
+  title={`${category.name} in Ulhasnagar`}
+  description={`${category.description} ${category.stocked ? 'Browse our current list and' : 'Tell us what you need and'} enquire on WhatsApp — ${business.shortName}, ${business.locality}.`}
+>
+  <PageHeader
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Products', href: '/products' },
+      { label: category.name, href: `/products/${category.slug}` },
+    ]}
+    title={category.name}
+    intro={category.description}
+  >
+    <Fragment slot="aside">
+      <MediaSlot
+        imageKey={`categories/${category.slug}`}
+        fallbackKey={packshot ? `products/${packshot.id}` : category.fallbackImage}
+        alt={packshot ? packshot.name : category.name}
+        label={category.name}
+        fit={packshot ? 'contain' : 'cover'}
+        ratio="4 / 3"
+        sizes="(min-width: 1024px) 36vw, 90vw"
+        eager
+      />
+    </Fragment>
+  </PageHeader>
+
+  <CategoryNav current={category.slug} />
+
+  {
+    category.stocked ? (
+      <section class="cat-list" aria-labelledby="cat-list-title">
+        <div class="container">
+          <div class="cat-list__head">
+            <h2 id="cat-list-title" class="cat-list__title">
+              {items.length} {items.length === 1 ? 'product' : 'products'} in our current list
+            </h2>
+            <p class="cat-list__note">{PRICE_DISCLAIMER}</p>
+          </div>
+          <Catalogue products={items} category={category.slug} label={`${category.name} in our current list`} />
+        </div>
+      </section>
+    ) : (
+      <section class="cat-list" aria-labelledby="cat-list-title">
+        <div class="container cat-order">
+          <div class="cat-list__head">
+            <h2 id="cat-list-title" class="cat-list__title">Supplied and installed to order</h2>
+            <p class="cat-list__note">
+              We recommend models once we understand the premises and how it will be used, then supply, install and support
+              them ourselves.
+            </p>
+          </div>
+          <SuppliedToOrder categories={[category]} linkToPage={false} />
+        </div>
+      </section>
+    )
+  }
+
+  {related.length > 0 && <Bundles bundles={related} index={n(2)} title="Need the whole setup?" />}
+  <ContactBand index={n(related.length ? 3 : 2)} />
+</Base>
+
+<style>
+  .cat-list {
+    padding-block: var(--space-2xl) var(--space-3xl);
+  }
+  .cat-list__head {
+    display: grid;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-xl);
+    padding-bottom: var(--space-m);
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .cat-list__title {
+    font-size: var(--step-3);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .cat-list__note {
+    max-width: 60ch;
+    font-size: 0.9375rem;
+    color: var(--ink-soft);
+  }
+  .cat-order :global(.to-order) {
+    grid-template-columns: 1fr;
+    max-width: 40rem;
+  }
+  @media (min-width: 1024px) {
+    .cat-list__head {
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+      column-gap: var(--space-2xl);
+    }
+    .cat-order :global(.to-order) {
+      max-width: none;
+    }
+    .cat-order :global(.to-order__item) {
+      grid-template-columns: 5fr 6fr;
+      column-gap: var(--space-2xl);
+      align-items: start;
+    }
+    .cat-order :global(.to-order__actions) {
+      margin-top: var(--space-s);
+    }
+  }
+</style>

@@ -1,0 +1,192 @@
+---
+import MediaSlot from './MediaSlot.astro';
+import WhatsAppGlyph from './icons/WhatsAppGlyph.astro';
+import VariantPicker from './VariantPicker.astro';
+import { productUrl, type Product } from '@/data/products';
+import { productEnquiry } from '@/lib/whatsapp';
+import { productPriceLabel } from '@/lib/price';
+
+export interface Props {
+  product: Product;
+  headingLevel?: 'h2' | 'h3' | 'h4';
+  /** Lazy images below the fold; set for the first row. */
+  eager?: boolean;
+}
+const { product, headingLevel: H = 'h3', eager = false } = Astro.props;
+const specs = product.specs.slice(0, 3);
+const pickerName = `card-${product.id}`;
+---
+
+<article class="product-card" data-variant-scope>
+  <MediaSlot
+    imageKey={`products/${product.id}`}
+    alt={product.name}
+    label={product.brand}
+    ratio="4 / 3"
+    fit="contain"
+    sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 80vw"
+    reveal={false}
+    eager={eager}
+    class="product-card__media"
+  />
+  <div class="product-card__body">
+    <p class="product-card__brand">{product.brand}<span>{product.type}</span></p>
+    <H class="product-card__name"><a href={productUrl(product)} class="product-card__link">{product.name}</a></H>
+    {product.variants.length > 1 && <VariantPicker product={product} name={pickerName} size="s" />}
+    {
+      specs.length > 0 && (
+        <dl class="product-card__specs">
+          {specs.map((s) => (
+            <div>
+              <dt>{s.label}</dt>
+              <dd>{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+    <div class="product-card__foot">
+      <p class="product-card__price" data-variant-price>{productPriceLabel(product)}</p>
+      <a class="btn btn--ghost product-card__cta" href={productEnquiry(product)} target="_blank" rel="noopener" aria-describedby="wa-hint" data-variant-link>
+        <WhatsAppGlyph />
+        Enquire on WhatsApp
+        <span class="visually-hidden"> about {product.name}</span>
+      </a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .product-card {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    height: 100%;
+    background: var(--ivory);
+    border: 1px solid var(--rule);
+    transition:
+      border-color var(--dur) var(--ease-out),
+      translate 500ms var(--ease-out),
+      box-shadow 500ms var(--ease-out);
+  }
+  .product-card :global(.product-card__media) {
+    border-bottom: 1px solid var(--rule);
+  }
+  /* The zoom uses `scale`, which MediaSlot already transitions (alongside its fade-in). */
+  .product-card :global(.media-slot__ph) {
+    transition: scale 900ms var(--ease-out);
+  }
+  @media (hover: hover) {
+    .product-card:hover {
+      border-color: var(--rule-strong);
+      translate: 0 -4px;
+      box-shadow: 0 1.25rem 2.5rem -1.5rem color-mix(in oklab, var(--peacock-night) 35%, transparent);
+    }
+    .product-card:hover :global(.media-slot__img),
+    .product-card:hover :global(.media-slot__ph) {
+      scale: 1.05;
+    }
+  }
+  .product-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-m);
+  }
+  .product-card__brand {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--peacock);
+  }
+  .product-card__brand span {
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: none;
+    color: var(--ink-muted);
+  }
+  .product-card__name {
+    font-size: var(--step-1);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  /* The name link covers the whole card; the picker and CTA sit above it. */
+  .product-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .product-card__link:focus-visible {
+    outline: none;
+  }
+  .product-card:has(.product-card__link:focus-visible) {
+    outline: 2px solid var(--peacock);
+    outline-offset: 3px;
+  }
+  .product-card :global(.variant-picker),
+  .product-card__cta {
+    position: relative;
+    z-index: 1;
+  }
+  @media (hover: hover) {
+    .product-card:hover .product-card__link {
+      color: var(--peacock);
+    }
+  }
+  .product-card__specs {
+    display: grid;
+    gap: 0.2rem;
+    font-size: 0.8125rem;
+  }
+  .product-card__specs div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-block: 0.2rem;
+    border-bottom: 1px dotted var(--rule-strong);
+  }
+  .product-card__specs dt {
+    color: var(--ink-muted);
+  }
+  .product-card__specs dd {
+    margin: 0;
+    font-weight: 500;
+    text-align: right;
+  }
+  .product-card__foot {
+    margin-top: auto;
+    padding-top: var(--space-s);
+    display: grid;
+    gap: var(--space-s);
+  }
+  .product-card__price {
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--charcoal);
+  }
+  .product-card__price::before {
+    content: '';
+    display: inline-block;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-right: 0.5rem;
+    background: var(--gold);
+    vertical-align: 0.1em;
+  }
+  .product-card__cta {
+    width: 100%;
+    min-height: 2.875rem;
+    font-size: 0.875rem;
+  }
+  .product-card__cta :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+</style>

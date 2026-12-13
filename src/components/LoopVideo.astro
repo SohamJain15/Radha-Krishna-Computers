@@ -1,0 +1,156 @@
+---
+/**
+ * A muted, looping footage panel that plays only while on screen (≥ 35% visible), and never
+ * auto-plays for reduced-motion or Save-Data users. Has its own pause/play control.
+ * Nothing downloads until it is near the viewport (preload="none" + poster).
+ */
+import { videos, type VideoKey } from '@/data/media';
+
+export interface Props {
+  video: VideoKey;
+  caption?: string;
+  ratio?: string;
+  class?: string;
+  reveal?: 'mask' | 'fade' | false;
+  parallax?: number;
+  delay?: number;
+}
+const { video, caption, ratio, class: className, reveal = 'mask', parallax, delay = 0 } = Astro.props;
+const v = videos[video];
+const aspect = ratio ?? `${v.width} / ${v.height}`;
+---
+
+<figure class:list={['loop-video', className]} data-loop-video>
+  <div class="loop-video__frame" style={`aspect-ratio:${aspect}; --d:${delay}ms`} data-reveal={reveal || undefined}>
+    <div class="loop-video__inner" data-parallax={parallax} style={parallax ? `--p:${parallax}` : undefined}>
+      <video muted loop playsinline preload="none" poster={v.poster} width={v.width} height={v.height} aria-label={v.description} disablepictureinpicture>
+        <source src={v.webm} type="video/webm" />
+        <source src={v.mp4} type="video/mp4" />
+      </video>
+    </div>
+    <button class="loop-video__toggle" type="button" aria-pressed="true" data-loop-toggle>
+      <span class="loop-video__icon" aria-hidden="true"></span>
+      <span class="visually-hidden" data-loop-label>Play video</span>
+    </button>
+  </div>
+  {caption && <figcaption class="loop-video__caption">{caption}</figcaption>}
+</figure>
+
+<style>
+  .loop-video {
+    margin: 0;
+  }
+  .loop-video__frame {
+    position: relative;
+    overflow: hidden;
+    background: var(--peacock-deep);
+  }
+  .loop-video__inner {
+    position: absolute;
+    inset: 0;
+  }
+  .loop-video__inner[data-parallax] {
+    inset: -7% 0;
+  }
+  .loop-video video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .loop-video__toggle {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    border: 1px solid color-mix(in oklab, var(--ivory) 30%, transparent);
+    background: color-mix(in oklab, var(--peacock-night) 78%, transparent);
+    color: var(--ivory);
+    opacity: 0.85;
+    transition: opacity var(--dur) var(--ease-out);
+  }
+  .loop-video__icon {
+    width: 0.65rem;
+    height: 0.75rem;
+    background: linear-gradient(90deg, currentColor 0 35%, transparent 35% 65%, currentColor 65%);
+  }
+  .loop-video__toggle[aria-pressed='true'] .loop-video__icon {
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    transform: translateX(1px);
+  }
+  @media (hover: hover) {
+    .loop-video__toggle:hover {
+      opacity: 1;
+    }
+  }
+  .loop-video__caption {
+    margin-top: var(--space-xs);
+    font-size: var(--step--1);
+    line-height: 1.45;
+    color: inherit;
+    opacity: 0.78;
+  }
+</style>
+
+<script>
+  function initLoopVideos() {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const figures = [...document.querySelectorAll<HTMLElement>('[data-loop-video]')];
+    if (!figures.length) return;
+
+    const state = new Map<HTMLVideoElement, { userPaused: boolean; visible: boolean }>();
+    const sync = (video: HTMLVideoElement, btn: HTMLButtonElement) => {
+      const paused = video.paused;
+      btn.setAttribute('aria-pressed', String(paused));
+      const label = btn.querySelector('[data-loop-label]');
+      if (label) label.textContent = paused ? 'Play video' : 'Pause video';
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const video = e.target.querySelector('video')!;
+          const s = state.get(video)!;
+          s.visible = e.isIntersecting;
+          if (s.visible && !s.userPaused) video.play().catch(() => {});
+          else if (!s.visible && !video.paused) video.pause();
+        }
+      },
+      { threshold: 0.35 },
+    );
+
+    figures.forEach((fig) => {
+      const video = fig.querySelector('video')!;
+      const btn = fig.querySelector<HTMLButtonElement>('[data-loop-toggle]')!;
+      state.set(video, { userPaused: reduced || Boolean(saveData), visible: false });
+      video.addEventListener('play', () => sync(video, btn));
+      video.addEventListener('pause', () => sync(video, btn));
+      btn.addEventListener('click', () => {
+        const s = state.get(video)!;
+        if (video.paused) {
+          s.userPaused = false;
+          video.play().catch(() => {});
+        } else {
+          s.userPaused = true;
+          video.pause();
+        }
+      });
+      io.observe(fig);
+    });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        io.disconnect();
+        state.forEach((_, v) => v.pause());
+      },
+      { once: true },
+    );
+  }
+  document.addEventListener('astro:page-load', initLoopVideos);
+</script>

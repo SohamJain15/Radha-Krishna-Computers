@@ -1,0 +1,525 @@
+---
+/**
+ * Filterable product grid. Every product is rendered at build time (crawlable, works without JS);
+ * a small script adds search and filters, keeps the URL in sync (?q=&category=&type=&brand=) so
+ * a filtered view can be shared, and turns an empty search into a WhatsApp enquiry.
+ */
+import ProductCard from './ProductCard.astro';
+import { categories, type CategorySlug } from '@/data/categories';
+import type { Product } from '@/data/products';
+import { normalise } from '@/lib/search';
+import { generalEnquiry } from '@/lib/whatsapp';
+
+export interface Props {
+  products: Product[];
+  /** On a category page: hide the category facet and offer product types instead. */
+  category?: CategorySlug;
+  /** Accessible name for the region. */
+  label?: string;
+}
+const { products, category, label = 'Product catalogue' } = Astro.props;
+
+const countBy = <K extends string>(key: (p: Product) => K) =>
+  products.reduce<Map<K, number>>((m, p) => m.set(key(p), (m.get(key(p)) ?? 0) + 1), new Map());
+
+const categoryFacet = category
+  ? []
+  : categories.filter((c) => c.stocked).map((c) => ({ value: c.slug, label: c.name, count: countBy((p) => p.category).get(c.slug) ?? 0 }));
+const typeCounts = countBy((p) => p.type);
+const typeFacet = category && typeCounts.size > 1 ? [...typeCounts].map(([value, count]) => ({ value, label: value, count })) : [];
+const brandFacet = [...countBy((p) => p.brand)]
+  .map(([value, count]) => ({ value, label: value, count }))
+  .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+
+const indexText = (p: Product) =>
+  normalise(
+    [
+      p.name,
+      p.brand,
+      p.type,
+      categories.find((c) => c.slug === p.category)?.name,
+      ...p.variants.flatMap((v) => [v.label, v.model]),
+      ...p.specs.map((s) => s.value),
+      p.specs.some((s) => s.label === 'Screen') ? 'inch screen display' : '',
+    ].join(' '),
+  );
+
+const uid = `cat-${category ?? 'all'}`;
+---
+
+<section class="catalogue" data-catalogue aria-label={label}>
+  <div class="catalogue__layout">
+    <div class="catalogue__bar">
+      <div class="catalogue__search">
+        <label for={`${uid}-q`} class="catalogue__label">Search</label>
+        <div class="catalogue__field">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="1.5"></path></svg>
+          <input id={`${uid}-q`} type="search" name="q" placeholder="Name, brand, model" autocomplete="off" spellcheck="false" enterkeyhint="search" data-q />
+        </div>
+      </div>
+
+      {
+        categoryFacet.length > 0 && (
+          <fieldset class="facet" data-facet="category">
+            <legend class="catalogue__label">Category</legend>
+            <div class="facet__chips">
+              <label class="chip"><input type="radio" name={`${uid}-category`} value="" checked /><span>All</span></label>
+              {categoryFacet.map((f) => (
+                <label class="chip">
+                  <input type="radio" name={`${uid}-category`} value={f.value} />
+                  <span>{f.label}<em data-facet-count={f.value}>{f.count}</em></span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )
+      }
+
+      {
+        typeFacet.length > 0 && (
+          <fieldset class="facet" data-facet="type">
+            <legend class="catalogue__label">Type</legend>
+            <div class="facet__chips">
+              <label class="chip"><input type="radio" name={`${uid}-type`} value="" checked /><span>All</span></label>
+              {typeFacet.map((f) => (
+                <label class="chip">
+                  <input type="radio" name={`${uid}-type`} value={f.value} />
+                  <span>{f.label}<em data-facet-count={f.value}>{f.count}</em></span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )
+      }
+
+      {
+        brandFacet.length > 1 && (
+          <fieldset class="facet" data-facet="brand">
+            <legend class="catalogue__label">Brand</legend>
+            <div class="facet__chips">
+              {brandFacet.map((f) => (
+                <label class="chip">
+                  <input type="checkbox" name={`${uid}-brand`} value={f.value} />
+                  <span>{f.label}<em data-facet-count={f.value}>{f.count}</em></span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )
+      }
+
+      <div class="catalogue__status">
+        <p aria-live="polite" data-results>{products.length} products</p>
+        <button type="button" class="catalogue__clear" data-clear hidden>Clear filters</button>
+      </div>
+    </div>
+
+    <div class="catalogue__results">
+      <ul class="catalogue__grid" role="list">
+        {
+          products.map((p, i) => (
+            <li data-item data-category={p.category} data-type={p.type} data-brand={p.brand} data-search={indexText(p)}>
+              <ProductCard product={p} eager={i < 2} />
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="catalogue__empty" data-empty hidden>
+        <p class="catalogue__empty-title">Nothing in our current list matches.</p>
+        <p>Our list changes often and we source to order, so it’s still worth asking.</p>
+        <a class="btn btn--solid" href={generalEnquiry()} target="_blank" rel="noopener" aria-describedby="wa-hint" data-empty-link>
+          Ask us on WhatsApp
+          <svg class="btn__arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { normalise } from '@/lib/search';
+  import { sourcingEnquiry } from '@/lib/whatsapp';
+
+  type Filters = { q: string; category: string; type: string; brands: string[] };
+
+  function setup(root: HTMLElement): () => void {
+    const input = root.querySelector<HTMLInputElement>('[data-q]')!;
+    const items = [...root.querySelectorAll<HTMLElement>('[data-item]')];
+    const countEl = root.querySelector<HTMLElement>('[data-results]')!;
+    const clearBtn = root.querySelector<HTMLButtonElement>('[data-clear]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const emptyLink = root.querySelector<HTMLAnchorElement>('[data-empty-link]')!;
+    const facet = (name: string) => root.querySelector<HTMLElement>(`[data-facet="${name}"]`);
+    const motion = document.documentElement.classList.contains('motion');
+
+    const read = (): Filters => ({
+      q: input.value,
+      category: facet('category')?.querySelector<HTMLInputElement>('input:checked')?.value ?? '',
+      type: facet('type')?.querySelector<HTMLInputElement>('input:checked')?.value ?? '',
+      brands: [...(facet('brand')?.querySelectorAll<HTMLInputElement>('input:checked') ?? [])].map((i) => i.value),
+    });
+
+    const matches = (li: HTMLElement, f: Filters, terms: string[], ignore?: keyof Filters) => {
+      const d = li.dataset;
+      return (
+        (ignore === 'category' || !f.category || d.category === f.category) &&
+        (ignore === 'type' || !f.type || d.type === f.type) &&
+        (ignore === 'brands' || !f.brands.length || f.brands.includes(d.brand!)) &&
+        terms.every((t) => (/^[\d.]+$/.test(t) ? ` ${d.search}`.includes(` ${t}`) : d.search!.includes(t)))
+      );
+    };
+
+    // Each facet's counts reflect every other active filter, so a chip never promises results it can't show.
+    const updateCounts = (f: Filters, terms: string[]) => {
+      const sets: [string, keyof Filters, string][] = [
+        ['category', 'category', 'category'],
+        ['type', 'type', 'type'],
+        ['brand', 'brands', 'brand'],
+      ];
+      for (const [name, key, attr] of sets) {
+        const el = facet(name);
+        if (!el) continue;
+        const counts = new Map<string, number>();
+        for (const li of items) if (matches(li, f, terms, key)) counts.set(li.dataset[attr]!, (counts.get(li.dataset[attr]!) ?? 0) + 1);
+        el.querySelectorAll<HTMLElement>('[data-facet-count]').forEach((c) => {
+          const n = counts.get(c.dataset.facetCount!) ?? 0;
+          c.textContent = String(n);
+          const input = c.closest('label')?.querySelector('input');
+          c.closest('.chip')?.classList.toggle('chip--empty', n === 0 && !input?.checked);
+        });
+      }
+    };
+
+    const syncUrl = (f: Filters) => {
+      const url = new URL(location.href);
+      const set = (k: string, v: string) => (v ? url.searchParams.set(k, v) : url.searchParams.delete(k));
+      set('q', f.q.trim());
+      set('category', f.category);
+      set('type', f.type);
+      set('brand', f.brands.join(','));
+      if (url.href !== location.href) history.replaceState(history.state, '', url);
+    };
+
+    const apply = (animate: boolean) => {
+      const f = read();
+      const query = normalise(f.q);
+      const terms = query.split(' ').filter(Boolean);
+      let shown = 0;
+      for (const li of items) {
+        const show = matches(li, f, terms);
+        li.hidden = !show;
+        li.classList.remove('is-entering');
+        if (show) li.style.setProperty('--fi', String(Math.min(shown, 8)));
+        if (show) shown++;
+      }
+      if (animate && motion) {
+        void root.offsetWidth; // restart the entrance animation on the new result set
+        items.forEach((li) => !li.hidden && li.classList.add('is-entering'));
+      }
+      const active = Boolean(terms.length || f.category || f.type || f.brands.length);
+      countEl.textContent = active ? `${shown} of ${items.length} products` : `${items.length} products`;
+      clearBtn.hidden = !active;
+      empty.hidden = shown > 0;
+      if (!shown) {
+        const wanted = f.q.trim() || [f.brands.join(' / '), f.type].filter(Boolean).join(' ');
+        emptyLink.href = sourcingEnquiry(wanted);
+      }
+      updateCounts(f, terms);
+      syncUrl(f);
+    };
+
+    // Restore a shared or bookmarked view.
+    const params = new URL(location.href).searchParams;
+    input.value = params.get('q') ?? '';
+    const check = (name: string, values: string[]) =>
+      facet(name)?.querySelectorAll<HTMLInputElement>('input').forEach((i) => {
+        if (values.includes(i.value)) i.checked = true;
+      });
+    if (params.get('category')) check('category', [params.get('category')!]);
+    if (params.get('type')) check('type', [params.get('type')!]);
+    if (params.get('brand')) check('brand', params.get('brand')!.split(','));
+    apply(false);
+
+    let timer = 0;
+    const onInput = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => apply(true), 140);
+    };
+    const onChange = (e: Event) => {
+      if ((e.target as HTMLElement).matches('.facet input')) apply(true);
+    };
+    const onClear = () => {
+      input.value = '';
+      root.querySelectorAll<HTMLInputElement>('.facet input').forEach((i) => (i.checked = i.value === '' && i.type === 'radio'));
+      apply(true);
+      input.focus();
+    };
+    // Enter shouldn't submit anything: results are already live.
+    const onKey = (e: KeyboardEvent) => e.key === 'Enter' && (e.preventDefault(), input.blur());
+
+    input.addEventListener('input', onInput);
+    input.addEventListener('keydown', onKey);
+    root.addEventListener('change', onChange);
+    clearBtn.addEventListener('click', onClear);
+    return () => {
+      clearTimeout(timer);
+      input.removeEventListener('input', onInput);
+      input.removeEventListener('keydown', onKey);
+      root.removeEventListener('change', onChange);
+      clearBtn.removeEventListener('click', onClear);
+    };
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const cleanups = [...document.querySelectorAll<HTMLElement>('[data-catalogue]')].map(setup);
+    if (cleanups.length) document.addEventListener('astro:before-swap', () => cleanups.forEach((c) => c()), { once: true });
+  });
+</script>
+
+<style>
+  .catalogue__layout {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  /* Controls only make sense with JS; without it every product is simply listed. */
+  html:not(.js) .catalogue__bar {
+    display: none;
+  }
+  .catalogue__bar {
+    display: grid;
+    gap: var(--space-m);
+    align-content: start;
+    min-width: 0;
+  }
+  .catalogue__label {
+    display: block;
+    margin-bottom: var(--space-xs);
+    padding: 0;
+    font-family: var(--font-display);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .catalogue__field {
+    position: relative;
+  }
+  .catalogue__field svg {
+    position: absolute;
+    left: 0.9rem;
+    top: 50%;
+    width: 1.1rem;
+    height: 1.1rem;
+    translate: 0 -50%;
+    color: var(--ink-muted);
+    pointer-events: none;
+  }
+  .catalogue__field input {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0 1rem 0 2.6rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 0;
+    background: var(--ivory);
+    color: var(--charcoal);
+    font: inherit;
+    font-size: 1rem; /* ≥16px: no zoom-on-focus in iOS Safari */
+    transition: border-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
+  }
+  .catalogue__field input::placeholder {
+    color: var(--ink-muted);
+  }
+  .catalogue__field input:focus {
+    outline: none;
+    border-color: var(--peacock);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--peacock) 18%, transparent);
+  }
+
+  .facet {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .facet__chips {
+    display: flex;
+    gap: 0.4rem;
+    /* Phones: one swipeable row per facet, bleeding to the screen edge. */
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    padding-bottom: 0.25rem;
+    scrollbar-width: none;
+  }
+  .facet__chips::-webkit-scrollbar {
+    display: none;
+  }
+  .chip {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    cursor: pointer;
+  }
+  .chip input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    padding: 0 0.85rem;
+    border: 1px solid var(--rule-strong);
+    background: var(--ivory);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--ink-soft);
+    transition:
+      border-color var(--dur) var(--ease-out),
+      background-color var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out),
+      opacity var(--dur) var(--ease-out);
+  }
+  .chip em {
+    font-style: normal;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-muted);
+  }
+  .chip input:checked + span {
+    border-color: var(--peacock);
+    background: var(--peacock);
+    color: var(--ivory);
+  }
+  .chip input:checked + span em {
+    color: var(--sage);
+  }
+  .chip input:focus-visible + span {
+    outline: 2px solid var(--peacock);
+    outline-offset: 2px;
+  }
+  .chip--empty span {
+    opacity: 0.45;
+  }
+  @media (hover: hover) {
+    .chip:hover input:not(:checked) + span {
+      border-color: var(--peacock);
+      color: var(--peacock);
+    }
+  }
+
+  .catalogue__status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-s);
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--rule);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .catalogue__clear {
+    min-height: 2.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: var(--peacock);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+  .catalogue__clear[hidden] {
+    display: none;
+  }
+
+  .catalogue__grid {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .catalogue__grid > [hidden] {
+    display: none;
+  }
+  html.motion .catalogue__grid > :global(.is-entering) {
+    animation: catalogue-in 520ms var(--ease-out) both;
+    animation-delay: calc(var(--fi, 0) * 45ms);
+  }
+  @keyframes catalogue-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.9rem);
+    }
+  }
+
+  .catalogue__empty {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+    padding: var(--space-xl) var(--space-l);
+    border: 1px dashed var(--rule-strong);
+    color: var(--ink-soft);
+  }
+  .catalogue__empty[hidden] {
+    display: none;
+  }
+  .catalogue__empty-title {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    color: var(--charcoal);
+  }
+  .catalogue__empty .btn {
+    margin-top: var(--space-xs);
+  }
+
+  @media (min-width: 600px) {
+    .catalogue__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 768px) {
+    .facet__chips {
+      flex-wrap: wrap;
+      overflow: visible;
+      margin-inline: 0;
+      padding-inline: 0;
+    }
+  }
+  @media (min-width: 1024px) {
+    .catalogue__layout {
+      grid-template-columns: 16rem minmax(0, 1fr);
+      gap: var(--space-2xl);
+      align-items: start;
+    }
+    .catalogue__bar {
+      position: sticky;
+      top: calc(var(--nav-h) + var(--space-m));
+      max-height: calc(100svh - var(--nav-h) - var(--space-xl));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      padding-right: var(--space-2xs);
+    }
+  }
+  @media (min-width: 1280px) {
+    .catalogue__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .catalogue__grid > * {
+      animation: none !important;
+    }
+  }
+</style>

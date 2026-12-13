@@ -1,0 +1,128 @@
+---
+/**
+ * Variant selection as real radio buttons. Choosing one rewrites, within the nearest
+ * [data-variant-scope]: the WhatsApp link ([data-variant-link]), the price line
+ * ([data-variant-price]) and the model number ([data-variant-model]).
+ * Without JS the first variant's enquiry link still works.
+ */
+import type { Product } from '@/data/products';
+import { productEnquiry } from '@/lib/whatsapp';
+import { priceLabel } from '@/lib/price';
+
+export interface Props {
+  product: Product;
+  /** Unique radio-group name on the page. */
+  name: string;
+  size?: 's' | 'm';
+  legend?: string;
+}
+const { product, name, size = 'm', legend = 'Choose a variant' } = Astro.props;
+---
+
+<fieldset class:list={['variant-picker', `variant-picker--${size}`]}>
+  <legend class:list={['variant-picker__legend', { 'visually-hidden': size === 's' }]}>{legend}</legend>
+  <div class="variant-picker__options">
+    {
+      product.variants.map((v, i) => (
+        <label class="variant-picker__option">
+          <input
+            type="radio"
+            name={name}
+            value={v.id}
+            checked={i === 0}
+            data-variant-option
+            data-href={productEnquiry(product, v)}
+            data-price={priceLabel(v.stockListPriceInr)}
+            data-model={v.model}
+          />
+          <span>{v.label}</span>
+        </label>
+      ))
+    }
+  </div>
+</fieldset>
+
+<script>
+  // One delegated listener for every picker on every page (survives view transitions).
+  document.addEventListener('change', (e) => {
+    const input = e.target as HTMLInputElement | null;
+    if (!input?.matches?.('[data-variant-option]')) return;
+    const scope = input.closest('[data-variant-scope]');
+    if (!scope) return;
+    const { href, price, model } = input.dataset;
+    scope.querySelectorAll<HTMLAnchorElement>('[data-variant-link]').forEach((a) => href && (a.href = href));
+    scope.querySelectorAll('[data-variant-price]').forEach((el) => price && (el.textContent = price));
+    scope.querySelectorAll('[data-variant-model]').forEach((el) => model && (el.textContent = model));
+  });
+</script>
+
+<style>
+  .variant-picker {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .variant-picker__legend {
+    margin-bottom: var(--space-xs);
+    font-family: var(--font-display);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .variant-picker__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .variant-picker__option {
+    position: relative;
+    display: inline-flex;
+    cursor: pointer;
+  }
+  .variant-picker__option input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .variant-picker__option span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--rule-strong);
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    background: var(--ivory);
+    transition:
+      border-color var(--dur) var(--ease-out),
+      background-color var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out);
+  }
+  .variant-picker--s .variant-picker__option span {
+    min-height: 2.25rem;
+    padding: 0 0.65rem;
+    font-size: 0.8125rem;
+  }
+  .variant-picker__option input:checked + span {
+    border-color: var(--peacock);
+    background: var(--peacock);
+    color: var(--ivory);
+  }
+  .variant-picker__option input:focus-visible + span {
+    outline: 2px solid var(--peacock);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .variant-picker__option:hover input:not(:checked) + span {
+      border-color: var(--peacock);
+      color: var(--peacock);
+    }
+  }
+</style>

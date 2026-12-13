@@ -1,0 +1,108 @@
+---
+/**
+ * Brands set in type rather than as logo files: consistent, crisp at any size, and it avoids
+ * implying an official partnership badge. A slow CSS marquee on wide screens; a static,
+ * wrapping list for reduced motion.
+ */
+import { brands, BRAND_HEADING } from '@/data/brands';
+---
+
+<section class="brands" aria-labelledby="brands-title">
+  <div class="container brands__head">
+    <h2 id="brands-title" class="eyebrow">{BRAND_HEADING}</h2>
+    <p class="brands__note">Supplied with the manufacturer’s warranty.</p>
+  </div>
+  <div class="brands__viewport">
+    <ul class="brands__track" role="list">
+      {brands.map((b) => <li>{b.name}</li>)}
+    </ul>
+    <ul class="brands__track" aria-hidden="true">
+      {brands.map((b) => <li>{b.name}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .brands {
+    padding-block: var(--space-xl);
+    border-block: 1px solid var(--rule);
+    overflow: hidden;
+  }
+  .brands__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-xs) var(--space-l);
+    margin-bottom: var(--space-l);
+  }
+  .brands__head .eyebrow {
+    color: var(--peacock);
+  }
+  .brands__note {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .brands__viewport {
+    display: flex;
+    width: max-content;
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .brands__track {
+    display: flex;
+    flex: none;
+    align-items: center;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    animation: brands-marquee 48s linear infinite;
+  }
+  .brands__track li {
+    display: flex;
+    align-items: center;
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    color: color-mix(in oklab, var(--charcoal) 82%, var(--ivory));
+    white-space: nowrap;
+    transition: color var(--dur) var(--ease-out);
+  }
+  .brands__track li::after {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-inline: clamp(1.5rem, 3vw, 3rem);
+    background: var(--sage);
+  }
+  @media (hover: hover) {
+    .brands__viewport:hover .brands__track {
+      animation-play-state: paused;
+    }
+    .brands__track li:hover {
+      color: var(--peacock);
+    }
+  }
+  @keyframes brands-marquee {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .brands__viewport {
+      width: auto;
+      mask-image: none;
+      -webkit-mask-image: none;
+      padding-inline: var(--gutter);
+    }
+    .brands__track {
+      flex-wrap: wrap;
+      gap: var(--space-s) 0;
+      animation: none;
+    }
+    .brands__track[aria-hidden='true'] {
+      display: none;
+    }
+  }
+</style>

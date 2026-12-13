@@ -1,0 +1,18 @@
+---
+/**
+ * Splits a headline into word masks at build time (no runtime splitting, no layout shift).
+ * Use inside a heading with data-reveal="words". The full text stays readable to assistive tech.
+ */
+export interface Props {
+  text: string;
+}
+const words = Astro.props.text.split(/\s+/).filter(Boolean);
+---
+
+<span class="split-words">{
+  words.map((word, i) => (
+    <>
+      <span class="w"><span style={`--wi:${i}`}>{word}</span></span>{i < words.length - 1 ? ' ' : ''}
+    </>
+  ))
+}</span>

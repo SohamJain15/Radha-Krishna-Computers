@@ -1,0 +1,553 @@
+---
+/**
+ * CCTV page opener: copy on the left, a four-camera "monitor wall" of the client's own
+ * installation footage on the right — the image a customer sees at handover.
+ *
+ * Playback budget: ≥768px all four tiles play while the wall is on screen; on phones only the
+ * selected tile plays (tap another to switch). Nothing auto-plays for reduced motion or
+ * Save-Data, and one control pauses the whole wall (WCAG 2.2.2).
+ */
+import WhatsAppGlyph from '@/components/icons/WhatsAppGlyph.astro';
+import { videos } from '@/data/media';
+import { projects } from '@/data/cctv';
+import { siteVisitEnquiry } from '@/lib/whatsapp';
+
+const wall = ['industrial', 'factory', 'building', 'residence'].map((id) => projects.find((p) => p.id === id)!);
+const facts = [
+  { value: '64', label: 'cameras on one industrial site' },
+  { value: '16', label: 'cameras viewed together on one screen' },
+  { value: '1–2 hr', label: 'response once a complaint is logged' },
+];
+---
+
+<section class="ch on-dark" data-theme="dark" data-cctv-hero aria-labelledby="ch-title">
+  <div class="ch__bg" aria-hidden="true"></div>
+  <div class="container ch__layout">
+    <div class="ch__copy">
+      <p class="eyebrow ch__eyebrow"><span class="ch__rule" aria-hidden="true"></span>CCTV &amp; Security · Ulhasnagar</p>
+      <h1 class="ch__title" id="ch-title">
+        <span class="ch__line"><span>Security,</span></span>
+        <span class="ch__line"><span>planned around</span></span>
+        <span class="ch__line"><span>your premises<span class="ch__dot">.</span></span></span>
+      </h1>
+      <p class="ch__lede">
+        We survey, install and look after CCTV for homes, buildings, shops, offices and factories — with networking,
+        access control and intercoms from the same team.
+      </p>
+      <div class="ch__ctas">
+        <a class="btn btn--solid-light" href="#quote">
+          Plan your system
+          <svg class="btn__arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>
+        </a>
+        <a class="btn btn--ghost-light" href={siteVisitEnquiry()} target="_blank" rel="noopener" aria-describedby="wa-hint">
+          <WhatsAppGlyph /> Ask for a site visit
+        </a>
+      </div>
+    </div>
+
+    <figure class="ch__wall" data-wall>
+      <div class="ch__frame" data-parallax="0.06" style="--p:0.06">
+        <ol class="ch__tiles" role="list">
+          {
+            wall.map((p, i) => {
+              const v = videos[p.video];
+              return (
+                <li class="ch__tile" style={`--i:${i}`} data-tile data-active={i === 0 ? '' : undefined}>
+                  <video muted loop playsinline preload="none" poster={v.poster} aria-label={v.description} disablepictureinpicture>
+                    <source src={v.webm} type="video/webm" />
+                    <source src={v.mp4} type="video/mp4" />
+                  </video>
+                  <span class="ch__cam" aria-hidden="true">CAM {String(i + 1).padStart(2, '0')}</span>
+                  <span class="ch__tag">
+                    {p.title}
+                    {p.cameras && <em> · {p.cameras} cameras</em>}
+                  </span>
+                  <button class="ch__select" type="button" data-tile-select aria-pressed={i === 0 ? 'true' : 'false'}>
+                    <span class="visually-hidden">Play footage: {p.title}</span>
+                  </button>
+                </li>
+              );
+            })
+          }
+        </ol>
+        <span class="ch__corner ch__corner--tl" aria-hidden="true"></span>
+        <span class="ch__corner ch__corner--tr" aria-hidden="true"></span>
+        <span class="ch__corner ch__corner--bl" aria-hidden="true"></span>
+        <span class="ch__corner ch__corner--br" aria-hidden="true"></span>
+      </div>
+      <figcaption class="ch__caption">
+        <span>Footage from our own installations. Client names, sites and live feeds removed.</span>
+        <button class="ch__pause" type="button" data-wall-toggle aria-pressed="false">
+          <span class="ch__pause-icon" aria-hidden="true"></span>
+          <span data-wall-label>Pause footage</span>
+        </button>
+      </figcaption>
+    </figure>
+  </div>
+
+  <dl class="container ch__facts">
+    {
+      facts.map((f) => (
+        <div>
+          <dt>{f.label}</dt>
+          <dd>{f.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const wall = document.querySelector<HTMLElement>('[data-wall]');
+    if (!wall) return;
+    const tiles = [...wall.querySelectorAll<HTMLElement>('[data-tile]')];
+    const toggle = wall.querySelector<HTMLButtonElement>('[data-wall-toggle]')!;
+    const label = wall.querySelector<HTMLElement>('[data-wall-label]')!;
+    const wide = window.matchMedia('(min-width: 768px)');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+
+    let paused = reduced || Boolean(saveData);
+    let onScreen = false;
+    let active = 0;
+
+    const video = (t: HTMLElement) => t.querySelector('video')!;
+    const sync = () => {
+      tiles.forEach((t, i) => {
+        const v = video(t);
+        const should = !paused && onScreen && (wide.matches || i === active);
+        if (should && v.paused) {
+          if (v.preload === 'none') v.preload = 'auto';
+          v.play().catch(() => {});
+        } else if (!should && !v.paused) v.pause();
+      });
+      toggle.setAttribute('aria-pressed', String(paused));
+      label.textContent = paused ? 'Play footage' : 'Pause footage';
+    };
+
+    const select = (i: number) => {
+      active = i;
+      tiles.forEach((t, j) => {
+        t.toggleAttribute('data-active', j === i);
+        t.querySelector('[data-tile-select]')?.setAttribute('aria-pressed', String(j === i));
+      });
+      if (paused) paused = false; // choosing a camera is a request to watch it
+      sync();
+    };
+
+    const onSelect = (e: Event) => {
+      const btn = (e.target as HTMLElement).closest('[data-tile-select]');
+      if (btn) select(tiles.indexOf(btn.closest('[data-tile]') as HTMLElement));
+    };
+    const onToggle = () => {
+      paused = !paused;
+      sync();
+    };
+    wall.addEventListener('click', onSelect);
+    toggle.addEventListener('click', onToggle);
+    wide.addEventListener('change', sync);
+
+    const io = new IntersectionObserver(
+      ([e]) => {
+        onScreen = e.isIntersecting;
+        sync();
+      },
+      { threshold: 0.15 },
+    );
+    io.observe(wall);
+    sync();
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        io.disconnect();
+        wall.removeEventListener('click', onSelect);
+        toggle.removeEventListener('click', onToggle);
+        wide.removeEventListener('change', sync);
+        tiles.forEach((t) => video(t).pause());
+      },
+      { once: true },
+    );
+  });
+</script>
+
+<style>
+  .ch {
+    position: relative;
+    isolation: isolate;
+    padding-top: calc(var(--nav-h) + var(--space-xl));
+    padding-bottom: var(--space-xl);
+    background: var(--peacock-night);
+    color: var(--ivory);
+    overflow: hidden;
+  }
+  /* Coverage-plan grid, fading out from the wall side. */
+  .ch__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(color-mix(in oklab, var(--feather) 8%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in oklab, var(--feather) 8%, transparent) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 70% 80% at 78% 45%, #000 20%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 80% at 78% 45%, #000 20%, transparent 75%);
+  }
+  .ch__layout {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: center;
+  }
+
+  .ch__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--sage);
+  }
+  .ch__rule {
+    width: 2.5rem;
+    height: 1px;
+    background: var(--gold);
+  }
+  .ch__title {
+    margin-top: var(--space-m);
+    font-size: clamp(2.6rem, 1.5rem + 4.6vw, 6rem);
+    font-weight: 700;
+    letter-spacing: var(--tracking-display);
+    line-height: 0.98;
+  }
+  .ch__line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+  }
+  .ch__line > span {
+    display: inline-block;
+  }
+  .ch__dot {
+    color: var(--gold);
+  }
+  .ch__lede {
+    margin-top: var(--space-m);
+    max-width: 40ch;
+    font-size: var(--step-1);
+    color: var(--on-dark-soft);
+  }
+  .ch__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-l);
+  }
+  .ch__ctas .btn :global(svg:not(.btn__arrow)) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  /* ---- Monitor wall ---- */
+  .ch__wall {
+    width: min(100%, 34rem);
+    margin: 0;
+  }
+  .ch__frame {
+    position: relative;
+    padding: 0.5rem;
+    background: color-mix(in oklab, var(--charcoal) 80%, black);
+    border: 1px solid var(--rule-on-dark);
+    box-shadow: 0 2.5rem 5rem -2rem rgb(0 0 0 / 0.55);
+  }
+  .ch__tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+  .ch__tile {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--charcoal);
+  }
+  .ch__tile video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.85) contrast(1.04);
+  }
+  .ch__tile::after {
+    /* Active-camera outline (phones) */
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid transparent;
+    transition: border-color var(--dur) var(--ease-out);
+    pointer-events: none;
+  }
+  .ch__cam,
+  .ch__tag {
+    position: absolute;
+    left: 0.6rem;
+    z-index: 1;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+    pointer-events: none;
+  }
+  .ch__cam {
+    top: 0.55rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--ivory);
+  }
+  .ch__cam::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+  .ch__tag {
+    bottom: 0.5rem;
+    right: 0.6rem;
+    padding-top: 1.5rem;
+    color: var(--ivory);
+    letter-spacing: 0.02em;
+    line-height: 1.3;
+  }
+  .ch__tag em {
+    font-style: normal;
+    color: var(--sage);
+  }
+  .ch__tile::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 45%;
+    z-index: 1;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.55));
+    pointer-events: none;
+  }
+  .ch__select {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .ch__select:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: -4px;
+  }
+  .ch__corner {
+    position: absolute;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-color: var(--gold);
+    border-style: solid;
+    border-width: 0;
+  }
+  .ch__corner--tl {
+    top: -0.55rem;
+    left: -0.55rem;
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+  .ch__corner--tr {
+    top: -0.55rem;
+    right: -0.55rem;
+    border-top-width: 1px;
+    border-right-width: 1px;
+  }
+  .ch__corner--bl {
+    bottom: -0.55rem;
+    left: -0.55rem;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+  }
+  .ch__corner--br {
+    bottom: -0.55rem;
+    right: -0.55rem;
+    border-bottom-width: 1px;
+    border-right-width: 1px;
+  }
+  .ch__caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-m);
+    margin-top: var(--space-s);
+    font-size: var(--step--1);
+    color: var(--on-dark-soft);
+  }
+  .ch__pause {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ivory);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .ch__pause-icon {
+    position: relative;
+    width: 0.7rem;
+    height: 0.8rem;
+    border-inline: 3px solid currentColor;
+  }
+  .ch__pause[aria-pressed='true'] .ch__pause-icon {
+    border: 0;
+    width: 0;
+    height: 0;
+    border-left: 0.7rem solid currentColor;
+    border-block: 0.42rem solid transparent;
+  }
+
+  /* Phones: only the selected camera plays; it is outlined. */
+  @media (max-width: 767px) {
+    .ch__tile[data-active]::after {
+      border-color: var(--gold);
+    }
+    .ch__tile:not([data-active]) video {
+      filter: saturate(0.6) brightness(0.8);
+    }
+    .ch__tag em {
+      display: none;
+    }
+  }
+
+  /* ---- Facts ---- */
+  .ch__facts {
+    display: grid;
+    gap: 0;
+    margin-top: var(--space-xl);
+    border-top: 1px solid var(--rule-on-dark);
+  }
+  .ch__facts div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.15rem;
+    padding-block: var(--space-s);
+    border-bottom: 1px solid var(--rule-on-dark);
+  }
+  .ch__facts dt {
+    font-size: 0.875rem;
+    color: var(--on-dark-soft);
+  }
+  .ch__facts dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ivory);
+  }
+
+  @media (min-width: 640px) {
+    .ch__facts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .ch__facts div {
+      padding-inline: 0 var(--space-m);
+      border-bottom: 0;
+    }
+    .ch__facts div + div {
+      padding-left: var(--space-m);
+      border-left: 1px solid var(--rule-on-dark);
+    }
+  }
+  @media (min-width: 768px) {
+    .ch__select {
+      display: none; /* every tile plays */
+    }
+  }
+  @media (min-width: 1024px) {
+    .ch {
+      padding-top: calc(var(--nav-h) + var(--space-2xl));
+      min-height: min(100svh, 62rem);
+      display: grid;
+      align-content: center;
+    }
+    .ch__title {
+      font-size: clamp(3.25rem, 0.5rem + 4.6vw, 6rem);
+    }
+    .ch__layout {
+      grid-template-columns: 7fr 6fr;
+      gap: var(--space-2xl);
+    }
+    .ch__wall {
+      justify-self: end;
+    }
+  }
+
+  /* ---- Entrance (CSS only; content stays visible without the motion class) ---- */
+  @keyframes ch-rise {
+    from {
+      transform: translateY(105%);
+    }
+  }
+  @keyframes ch-fade {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+  @keyframes ch-tile {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+  @keyframes ch-corner {
+    from {
+      opacity: 0;
+      scale: 0.4;
+    }
+  }
+  :global(html.motion) .ch__line > span {
+    animation: ch-rise 1100ms var(--ease-out) both;
+  }
+  :global(html.motion) .ch__line:nth-child(2) > span {
+    animation-delay: 90ms;
+  }
+  :global(html.motion) .ch__line:nth-child(3) > span {
+    animation-delay: 180ms;
+  }
+  :global(html.motion) .ch__eyebrow,
+  :global(html.motion) .ch__lede,
+  :global(html.motion) .ch__ctas,
+  :global(html.motion) .ch__caption,
+  :global(html.motion) .ch__facts {
+    animation: ch-fade 900ms var(--ease-out) both;
+  }
+  :global(html.motion) .ch__lede {
+    animation-delay: 320ms;
+  }
+  :global(html.motion) .ch__ctas {
+    animation-delay: 420ms;
+  }
+  :global(html.motion) .ch__caption {
+    animation-delay: 900ms;
+  }
+  :global(html.motion) .ch__facts {
+    animation-delay: 700ms;
+  }
+  :global(html.motion) .ch__tile {
+    animation: ch-tile 1000ms var(--ease-out) both;
+    animation-delay: calc(250ms + var(--i) * 110ms);
+  }
+  :global(html.motion) .ch__corner {
+    animation: ch-corner 700ms var(--ease-out) 800ms both;
+  }
+</style>

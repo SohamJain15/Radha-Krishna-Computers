@@ -1,0 +1,88 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import CategoryNav from '@/components/CategoryNav.astro';
+import Catalogue from '@/components/Catalogue.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import SuppliedToOrder from '@/components/SuppliedToOrder.astro';
+import Bundles from '@/components/Bundles.astro';
+import ContactBand from '@/components/home/ContactBand.astro';
+import { products } from '@/data/products';
+import { categories } from '@/data/categories';
+import { bundles } from '@/data/bundles';
+import { PRICE_DISCLAIMER } from '@/lib/price';
+
+const toOrder = categories.filter((c) => !c.stocked);
+---
+
+<Base
+  title="Products — Monitors, Printers, Laptops, CCTV & Networking"
+  description="Browse the monitors, printers and laptops in our current list, and networking, CCTV, biometric and intercom systems we supply and install in Ulhasnagar. Enquire on WhatsApp for today’s price."
+>
+  <PageHeader
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Products', href: '/products' },
+    ]}
+    title="Products"
+    intro="Monitors, printers and laptops from our current list — and networking, security and office systems we supply and install to order."
+  >
+    <Fragment slot="aside">
+      <div class="price-note" data-reveal="rise" style="--d:240ms">
+        <p class="price-note__title">About prices &amp; stock</p>
+        <p>{PRICE_DISCLAIMER}</p>
+      </div>
+    </Fragment>
+  </PageHeader>
+
+  <CategoryNav />
+
+  <section class="list" aria-labelledby="list-title">
+    <div class="container">
+      <SectionHead index="01" label="Current list" id="list-title" title="Search our current list." />
+      <Catalogue products={products} label="Products in our current list" />
+    </div>
+  </section>
+
+  <section class="order" aria-labelledby="order-title">
+    <div class="container">
+      <SectionHead
+        index="02"
+        label="Supplied & installed"
+        id="order-title"
+        title="Systems we fit to your site."
+        intro="These depend on the premises, so we recommend models after understanding what you need — then supply, install and support them."
+      />
+      <SuppliedToOrder categories={toOrder} />
+    </div>
+  </section>
+
+  <Bundles bundles={bundles} index="03" />
+  <ContactBand index="04" />
+</Base>
+
+<style>
+  .price-note {
+    padding: var(--space-m) var(--space-l);
+    border-left: 2px solid var(--gold);
+    background: var(--ivory-2);
+    font-size: 0.9375rem;
+    color: var(--ink-soft);
+  }
+  .price-note__title {
+    margin-bottom: 0.35rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--charcoal);
+  }
+  .list {
+    padding-block: var(--space-2xl) var(--space-3xl);
+  }
+  .list :global(.section-head) {
+    margin-bottom: var(--space-xl);
+  }
+  .order {
+    padding-block: var(--space-3xl);
+    border-top: 1px solid var(--rule);
+  }
+</style>

@@ -1,0 +1,190 @@
+---
+import SectionHead from '@/components/SectionHead.astro';
+import MediaSlot from '@/components/MediaSlot.astro';
+import { categories } from '@/data/categories';
+import { productsIn } from '@/data/products';
+
+// Editorial grid: two large tiles for the categories with the deepest stock, then rows of three and two.
+const layout = ['xl', 'l', 'm', 'm', 'm', 'w', 'w'] as const;
+const ratios = { xl: '16 / 11', l: '4 / 5', m: '4 / 5', w: '16 / 10' };
+---
+
+<section class="cats" aria-labelledby="cats-title">
+  <div class="container">
+    <SectionHead
+      index="02"
+      label="Products"
+      id="cats-title"
+      title="Everything an office runs on."
+      intro="Browse the models in our current list, or tell us what you need — we source, install and support the rest."
+    />
+
+    <ul class="cats__grid" role="list">
+      {
+        categories.map((c, i) => {
+          const size = layout[i] ?? 'm';
+          const count = productsIn(c.slug).length;
+          const href = c.href ?? `/products/${c.slug}`;
+          return (
+            <li class:list={['cat', `cat--${size}`]}>
+              <a class="cat__link" href={href}>
+                <MediaSlot
+                  imageKey={`categories/${c.slug}`}
+                  fallbackKey={c.fallbackImage}
+                  alt={c.name}
+                  label={c.name}
+                  ratio={ratios[size]}
+                  sizes={size === 'xl' ? '(min-width: 1024px) 58vw, 100vw' : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'}
+                  parallax={size === 'xl' || size === 'l' ? -0.1 : undefined}
+                  class="cat__media"
+                />
+                <div class="cat__meta">
+                  <span class="cat__num">{String(i + 1).padStart(2, '0')}</span>
+                  <div class="cat__text">
+                    <h3 class="cat__name">{c.name}</h3>
+                    <p class="cat__desc">{c.short}</p>
+                  </div>
+                  <span class="cat__cta">
+                    <span class="cat__count">{count >= 5 ? `${count} in our list` : c.stocked ? 'Ask for current models' : 'Supplied & installed'}</span>
+                    <span class="cat__go">
+                      View products
+                      <svg viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" />
+                      </svg>
+                    </span>
+                  </span>
+                </div>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .cats {
+    padding-block: var(--space-2xl) var(--space-3xl);
+  }
+  .cats__grid {
+    display: grid;
+    gap: var(--space-xl) var(--space-l);
+  }
+  .cat__link {
+    display: grid;
+    gap: var(--space-s);
+    height: 100%;
+    align-content: start;
+  }
+  /* Hover zoom uses `scale`, which MediaSlot already transitions alongside its fade-in. */
+  .cat :global(.media-slot__ph) {
+    transition: scale 1100ms var(--ease-out);
+  }
+  .cat__meta {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--space-s);
+    row-gap: var(--space-xs);
+    padding-top: var(--space-xs);
+    border-top: 1px solid var(--rule-strong);
+  }
+  .cat__num {
+    padding-top: 0.3rem;
+    font-family: var(--font-display);
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--peacock);
+    font-variant-numeric: tabular-nums;
+  }
+  .cat__name {
+    font-size: var(--step-2);
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+  .cat--xl .cat__name {
+    font-size: var(--step-3);
+  }
+  .cat__desc {
+    margin-top: 0.2rem;
+    font-size: 0.9375rem;
+    color: var(--ink-soft);
+  }
+  .cat__cta {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-s);
+    font-size: var(--step--1);
+  }
+  .cat__count {
+    color: var(--ink-muted);
+  }
+  .cat__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--peacock);
+  }
+  .cat__go svg {
+    width: 1.05rem;
+    height: 1.05rem;
+    transition: transform 500ms var(--ease-out);
+  }
+  @media (hover: hover) {
+    .cat__link:hover :global(.media-slot__img),
+    .cat__link:hover :global(.media-slot__ph) {
+      scale: 1.05;
+    }
+    .cat__link:hover .cat__go svg {
+      transform: translateX(0.3rem);
+    }
+    .cat__link:hover .cat__name {
+      color: var(--peacock);
+    }
+  }
+  .cat__link:focus-visible {
+    outline-offset: 6px;
+  }
+
+  @media (min-width: 640px) {
+    .cats__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cat--xl {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 1024px) {
+    .cats__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      row-gap: var(--space-2xl);
+    }
+    .cat--xl {
+      grid-column: 1 / span 7;
+    }
+    .cat--l {
+      grid-column: 9 / -1;
+      margin-top: var(--space-3xl);
+    }
+    .cat--m {
+      grid-column: span 4;
+    }
+    .cat--m:nth-child(4) {
+      margin-top: var(--space-2xl);
+    }
+    .cat--w:nth-child(6) {
+      grid-column: 1 / span 6;
+    }
+    .cat--w:nth-child(7) {
+      grid-column: 7 / -1;
+      margin-top: var(--space-2xl);
+    }
+  }
+</style>

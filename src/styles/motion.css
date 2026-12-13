@@ -1,0 +1,164 @@
+/*
+ * Reveal vocabulary. Declarative: add data-reveal="…" in markup; src/lib/motion/reveal.ts adds
+ * .is-in when the element enters the viewport. Start states apply only under html.motion
+ * (JS present, no reduced-motion preference), so content is never hidden otherwise.
+ *
+ *   rise    — short lift + fade. Body copy, small blocks.
+ *   mask    — media slides up into its frame and settles from a slight zoom. Photographs, video.
+ *   mask-x  — horizontal wipe. Wide/landscape media, rules of colour.
+ *   words   — headline words rise out of a line mask, staggered (markup from <SplitWords>).
+ *   stagger — direct children rise in sequence (index set by JS as --si).
+ *   rule    — hairline draws from the left.
+ *   fade    — opacity only. Large background areas.
+ *
+ * Per-element delay: style="--d: 120ms".
+ */
+
+:root {
+  --reveal-dur: 900ms;
+  --reveal-ease: var(--ease-out);
+}
+
+html.motion [data-reveal] {
+  transition-property: opacity, transform;
+  transition-duration: var(--reveal-dur);
+  transition-timing-function: var(--reveal-ease);
+  transition-delay: var(--d, 0ms);
+}
+
+/* rise */
+html.motion [data-reveal='rise']:not(.is-in) {
+  opacity: 0;
+  transform: translateY(1.25rem);
+}
+
+/* fade */
+html.motion [data-reveal='fade']:not(.is-in) {
+  opacity: 0;
+}
+
+/* mask — the media slides up into its frame (the frame clips it) while the picture settles from
+   a slight zoom. Transform-only, so it runs on the compositor; uses the individual `translate`
+   and `scale` properties so it composes with scroll-driven parallax, which uses `transform`.
+   The motion sits on the children, never on the observed element: IntersectionObserver must see
+   the frame itself. */
+html.motion [data-reveal^='mask'] > * {
+  transition: translate 900ms var(--ease-out) var(--d, 0ms);
+}
+html.motion [data-reveal='mask']:not(.is-in) > * {
+  translate: 0 101%;
+}
+html.motion [data-reveal='mask-x']:not(.is-in) > * {
+  translate: -101% 0;
+}
+html.motion [data-reveal^='mask'] :is(img, video, .media-slot__ph) {
+  transition: scale 1200ms var(--ease-out) var(--d, 0ms);
+}
+html.motion [data-reveal^='mask']:not(.is-in) :is(img, video, .media-slot__ph) {
+  scale: 1.14;
+}
+
+/* rule */
+html.motion [data-reveal='rule'] {
+  transform-origin: left center;
+  transition-duration: 1100ms;
+}
+html.motion [data-reveal='rule']:not(.is-in) {
+  transform: scaleX(0);
+}
+
+/* words */
+.split-words .w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* Keep descenders inside the mask. */
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.split-words .w > span {
+  display: inline-block;
+}
+html.motion [data-reveal='words'] .w > span {
+  transition: transform 1000ms var(--ease-out);
+  transition-delay: calc(var(--d, 0ms) + var(--wi, 0) * 55ms);
+}
+html.motion [data-reveal='words']:not(.is-in) .w > span {
+  transform: translateY(108%);
+}
+
+/* stagger */
+html.motion [data-reveal='stagger'] > * {
+  transition:
+    opacity 800ms var(--ease-out),
+    transform 800ms var(--ease-out);
+  transition-delay: calc(var(--d, 0ms) + var(--si, 0) * 70ms);
+}
+html.motion [data-reveal='stagger']:not(.is-in) > * {
+  opacity: 0;
+  transform: translateY(1rem);
+}
+
+/*
+ * Scroll-linked effects — native scroll-driven animations. They run on the compositor, in step
+ * with the scroll, with no JavaScript. Wide screens with a mouse only; browsers without support
+ * (and reduced motion) simply get the still layout.
+ *
+ *   data-parallax style="--p:-0.12"  drifts by that fraction of its height across the viewport.
+ *   data-scrub-line                   a hairline that fills as its [data-scrub-track] scrolls past
+ *                                     (vertical by default; data-scrub-line="x" for horizontal).
+ */
+@supports (animation-timeline: view()) {
+  @media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    [data-parallax] {
+      animation: rk-parallax linear both;
+      animation-timeline: view();
+    }
+    [data-scrub-track] {
+      view-timeline-name: --rk-track;
+    }
+    [data-scrub-line] {
+      animation: rk-fill-y linear both;
+      animation-timeline: --rk-track;
+      /* From the track's top at 70% of the viewport to its bottom at 60%. */
+      animation-range: cover 30vh cover calc(100% - 60vh);
+    }
+    [data-scrub-line='x'] {
+      animation-name: rk-fill-x;
+    }
+  }
+}
+@keyframes rk-parallax {
+  from {
+    transform: translate3d(0, calc(var(--p, 0) * -50%), 0);
+  }
+  to {
+    transform: translate3d(0, calc(var(--p, 0) * 50%), 0);
+  }
+}
+@keyframes rk-fill-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes rk-fill-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html [data-reveal],
+  html [data-reveal] * {
+    opacity: 1 !important;
+    transform: none !important;
+    translate: none !important;
+    scale: none !important;
+  }
+}

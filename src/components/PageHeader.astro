@@ -1,0 +1,138 @@
+---
+/**
+ * Opening block for inner pages: breadcrumb trail (+ BreadcrumbList JSON-LD), a word-masked
+ * title and an intro. An optional `aside` slot sits beside the copy from 1024px.
+ */
+import SplitWords from './SplitWords.astro';
+
+export interface Crumb {
+  label: string;
+  href: string;
+}
+export interface Props {
+  crumbs: Crumb[];
+  title: string;
+  intro?: string;
+  eyebrow?: string;
+  /** Visually smaller title for long product names. */
+  compact?: boolean;
+}
+const { crumbs, title, intro, eyebrow, compact = false } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: c.label,
+    item: new URL(c.href, Astro.site).toString(),
+  })),
+};
+---
+
+<header class:list={['page-header', { 'page-header--compact': compact, 'page-header--split': hasAside }]}>
+  <div class="container page-header__grid">
+    <div class="page-header__copy">
+      <nav aria-label="Breadcrumb" class="crumbs">
+        <ol role="list">
+          {
+            crumbs.map((c, i) => (
+              <li>
+                {i < crumbs.length - 1 ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+      {eyebrow && <p class="eyebrow page-header__eyebrow">{eyebrow}</p>}
+      <h1 class="page-header__title" data-reveal="words"><SplitWords text={title} /></h1>
+      {intro && <p class="page-header__intro" data-reveal="rise" style="--d:160ms">{intro}</p>}
+      <slot />
+    </div>
+    {hasAside && <div class="page-header__aside"><slot name="aside" /></div>}
+  </div>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+</header>
+
+<style>
+  .page-header {
+    padding-top: calc(var(--nav-h) + var(--space-xl));
+    padding-bottom: var(--space-2xl);
+  }
+  .page-header__grid {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0;
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .crumbs li {
+    display: inline-flex;
+    align-items: center;
+  }
+  .crumbs li + li::before {
+    content: '';
+    width: 0.9rem;
+    height: 1px;
+    margin-inline: 0.55rem;
+    background: var(--rule-strong);
+  }
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    color: var(--ink-soft);
+    transition: color var(--dur) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .crumbs a:hover {
+      color: var(--peacock);
+    }
+  }
+  .crumbs [aria-current] {
+    color: var(--charcoal);
+    font-weight: 500;
+  }
+  .page-header__eyebrow {
+    margin-top: var(--space-l);
+    color: var(--peacock);
+  }
+  .page-header__title {
+    margin-top: var(--space-m);
+    font-size: var(--step-5);
+    letter-spacing: var(--tracking-display);
+    line-height: 1;
+    max-width: 16ch;
+  }
+  .page-header__eyebrow + .page-header__title {
+    margin-top: var(--space-s);
+  }
+  .page-header--compact .page-header__title {
+    font-size: var(--step-4);
+    max-width: 22ch;
+    line-height: 1.05;
+  }
+  .page-header__intro {
+    margin-top: var(--space-m);
+    max-width: 52ch;
+    font-size: var(--step-1);
+    color: var(--ink-soft);
+  }
+
+  @media (min-width: 1024px) {
+    .page-header {
+      padding-top: calc(var(--nav-h) + var(--space-2xl));
+    }
+    .page-header--split .page-header__grid {
+      grid-template-columns: 7fr 5fr;
+      column-gap: var(--space-3xl);
+      align-items: end;
+    }
+  }
+</style>

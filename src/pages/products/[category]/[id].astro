@@ -1,0 +1,401 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import MediaSlot from '@/components/MediaSlot.astro';
+import VariantPicker from '@/components/VariantPicker.astro';
+import ProductCard from '@/components/ProductCard.astro';
+import WhatsAppGlyph from '@/components/icons/WhatsAppGlyph.astro';
+import { products, productsIn, productUrl, type Product } from '@/data/products';
+import { categoryBySlug } from '@/data/categories';
+import { business } from '@/data/business';
+import { productEnquiry } from '@/lib/whatsapp';
+import { PRICE_DISCLAIMER, productPriceLabel } from '@/lib/price';
+
+export const getStaticPaths = (() =>
+  products.map((p) => ({ params: { category: p.category, id: p.id }, props: { product: p } }))) satisfies GetStaticPaths;
+
+const { product } = Astro.props as { product: Product };
+const category = categoryBySlug(product.category);
+const first = product.variants[0];
+const hasVariants = product.variants.length > 1;
+const phone = business.phones[0];
+
+// Closest alternatives first: same type, then same brand, then the rest of the category.
+const score = (p: Product) => (p.type === product.type ? 2 : 0) + (p.brand === product.brand ? 1 : 0);
+const related = productsIn(product.category)
+  .filter((p) => p.id !== product.id)
+  .sort((a, b) => score(b) - score(a))
+  .slice(0, 3);
+
+const specRows = [
+  { label: 'Brand', value: product.brand },
+  { label: 'Model', value: first.model, variantModel: true },
+  ...(hasVariants ? [{ label: 'Available as', value: product.variants.map((v) => v.label).join(', ') }] : []),
+  { label: 'Type', value: product.type },
+  ...product.specs,
+];
+
+const description = `${product.name} (${product.brand}${hasVariants ? `, ${product.variants.map((v) => v.label).join(' / ')}` : ''}) — ${category.name.toLowerCase()} from ${business.shortName}, Ulhasnagar. Enquire on WhatsApp for today’s price and availability.`;
+---
+
+<Base title={product.name} description={description} whatsappFab={false}>
+  <div data-variant-scope>
+    <PageHeader
+      crumbs={[
+        { label: 'Home', href: '/' },
+        { label: 'Products', href: '/products' },
+        { label: category.name, href: `/products/${category.slug}` },
+        { label: product.name, href: productUrl(product) },
+      ]}
+      eyebrow={`${product.brand} · ${product.type}`}
+      title={product.name}
+      compact
+    >
+      <div class="buy" data-reveal="rise" style="--d:200ms">
+        {hasVariants && <VariantPicker product={product} name="variant" />}
+
+        <dl class="buy__facts">
+          <div>
+            <dt>Model</dt>
+            <dd data-variant-model>{first.model}</dd>
+          </div>
+          <div>
+            <dt>Price</dt>
+            <dd class="buy__price" data-variant-price>{productPriceLabel(product)}</dd>
+          </div>
+          <div>
+            <dt>Availability</dt>
+            <dd>Ask us — we don’t show live stock</dd>
+          </div>
+        </dl>
+
+        <div class="buy__actions" data-buy-actions>
+          <a class="btn btn--solid" href={productEnquiry(product)} target="_blank" rel="noopener" aria-describedby="wa-hint" data-variant-link>
+            <WhatsAppGlyph /> Enquire on WhatsApp
+          </a>
+          <a class="btn btn--ghost" href={`tel:+${phone.e164}`}>Call {phone.display}</a>
+        </div>
+        <p class="buy__note">{PRICE_DISCLAIMER}</p>
+      </div>
+
+      <Fragment slot="aside">
+        <MediaSlot
+          imageKey={`products/${product.id}`}
+          alt={product.name}
+          label={product.brand}
+          ratio="1 / 1"
+          fit="contain"
+          sizes="(min-width: 1024px) 40vw, 92vw"
+          eager
+          reveal="fade"
+          class="pd-media"
+        />
+      </Fragment>
+    </PageHeader>
+
+    <section class="specs" aria-labelledby="specs-title">
+      <div class="container specs__grid">
+        <div>
+          <h2 id="specs-title" class="specs__title">Specifications</h2>
+          <p class="specs__note">
+            From the details on our stock list. Ask us for the manufacturer’s full datasheet or anything not listed here.
+          </p>
+        </div>
+        <dl class="specs__table" data-reveal="stagger">
+          {
+            specRows.map((r) => (
+              <div>
+                <dt>{r.label}</dt>
+                {'variantModel' in r ? <dd data-variant-model>{r.value}</dd> : <dd>{r.value}</dd>}
+              </div>
+            ))
+          }
+          <div>
+            <dt>Category</dt>
+            <dd><a href={`/products/${category.slug}`}>{category.name}</a></dd>
+          </div>
+        </dl>
+        <aside class="specs__service" data-reveal="rise">
+          <p class="specs__service-title">Set up by us</p>
+          <p>We can install and configure it, and look after it afterwards — just mention it in your enquiry.</p>
+          <a href="/services">Our services</a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Phones: the enquiry stays one tap away once the main button scrolls out of view. -->
+    <div class="pd-bar" data-pd-bar aria-hidden="true">
+      <p class="pd-bar__name">{product.name}</p>
+      <a class="btn btn--solid pd-bar__cta" href={productEnquiry(product)} target="_blank" rel="noopener" aria-describedby="wa-hint" tabindex="-1" data-variant-link>
+        <WhatsAppGlyph /> Enquire
+      </a>
+    </div>
+  </div>
+
+  {
+    related.length > 0 && (
+      <section class="related" aria-labelledby="related-title">
+        <div class="container">
+          <div class="related__head">
+            <h2 id="related-title" class="related__title">More {category.name.toLowerCase()}</h2>
+            <a class="related__all" href={`/products/${category.slug}`}>
+              All {productsIn(category.slug).length} in this category
+            </a>
+          </div>
+          <ul class="related__grid" role="list">
+            {related.map((p) => (
+              <li>
+                <ProductCard product={p} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const bar = document.querySelector<HTMLElement>('[data-pd-bar]');
+    const actions = document.querySelector('[data-buy-actions]');
+    if (!bar || !actions) return;
+    const io = new IntersectionObserver(([e]) => {
+      // Show only once the main buttons have scrolled up past the top, not before reaching them.
+      const show = !e.isIntersecting && e.boundingClientRect.top < 0;
+      bar.toggleAttribute('data-show', show);
+      bar.setAttribute('aria-hidden', String(!show));
+      bar.querySelector('a')?.setAttribute('tabindex', show ? '0' : '-1');
+    });
+    io.observe(actions);
+    document.addEventListener('astro:before-swap', () => io.disconnect(), { once: true });
+  });
+</script>
+
+<style>
+  :global(.page-header--split .page-header__grid) {
+    align-items: start;
+  }
+  .buy {
+    display: grid;
+    gap: var(--space-m);
+    margin-top: var(--space-l);
+    max-width: 34rem;
+  }
+  .buy__facts {
+    display: grid;
+    border-top: 1px solid var(--rule-strong);
+  }
+  .buy__facts div {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: var(--space-s);
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .buy__facts dt {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+    padding-top: 0.1rem;
+  }
+  .buy__facts dd {
+    margin: 0;
+    font-weight: 500;
+  }
+  .buy__price {
+    font-family: var(--font-display);
+    font-weight: 700 !important;
+  }
+  .buy__price::before {
+    content: '';
+    display: inline-block;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-right: 0.5rem;
+    background: var(--gold);
+    vertical-align: 0.1em;
+  }
+  .buy__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+  .buy__actions .btn {
+    flex: 1 1 14rem;
+    justify-content: center;
+  }
+  .buy__actions .btn :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .buy__note {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  :global(.pd-media) {
+    max-width: 36rem;
+  }
+
+  .specs {
+    padding-block: var(--space-2xl) var(--space-3xl);
+    border-top: 1px solid var(--rule);
+  }
+  .specs__grid {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .specs__title {
+    font-size: var(--step-3);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+  }
+  .specs__note {
+    margin-top: var(--space-xs);
+    max-width: 36ch;
+    font-size: 0.9375rem;
+    color: var(--ink-soft);
+  }
+  .specs__table {
+    border-top: 1px solid var(--rule-strong);
+  }
+  .specs__table div {
+    display: grid;
+    grid-template-columns: minmax(7rem, 2fr) 3fr;
+    gap: var(--space-s);
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .specs__table dt {
+    color: var(--ink-muted);
+  }
+  .specs__table dd {
+    margin: 0;
+    font-weight: 500;
+  }
+  .specs__table a {
+    color: var(--peacock);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .specs__service {
+    align-self: start;
+    padding: var(--space-m) var(--space-l);
+    background: var(--ivory-2);
+    border-top: 2px solid var(--peacock);
+    font-size: 0.9375rem;
+    color: var(--ink-soft);
+  }
+  .specs__service-title {
+    margin-bottom: 0.3rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--charcoal);
+  }
+  .specs__service a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+    color: var(--peacock);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .related {
+    padding-block: var(--space-2xl) var(--space-3xl);
+    background: var(--ivory-2);
+    border-top: 1px solid var(--rule);
+  }
+  .related__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-l);
+    margin-bottom: var(--space-l);
+  }
+  .related__title {
+    font-size: var(--step-3);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+  }
+  .related__all {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+    color: var(--peacock);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .related__grid {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .pd-bar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: var(--z-nav, 50);
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    padding: 0.6rem var(--gutter) calc(0.6rem + env(safe-area-inset-bottom));
+    background: color-mix(in oklab, var(--ivory) 98%, transparent);
+    border-top: 1px solid var(--rule-strong);
+    transform: translateY(110%);
+    transition: transform 420ms var(--ease-out);
+  }
+  .pd-bar[data-show] {
+    transform: none;
+  }
+  .pd-bar__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: 0.9375rem;
+  }
+  .pd-bar__cta {
+    flex: none;
+    min-height: 2.75rem;
+  }
+  .pd-bar__cta :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  @media (max-width: 767px) {
+    :global(body:has(.pd-bar[data-show])) {
+      padding-bottom: 4.5rem;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .related__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 768px) {
+    .pd-bar {
+      display: none;
+    }
+  }
+  @media (min-width: 1024px) {
+    .specs__grid {
+      grid-template-columns: 3fr 5fr 3fr;
+      column-gap: var(--space-2xl);
+    }
+    .related__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pd-bar {
+      transition: none;
+    }
+  }
+</style>

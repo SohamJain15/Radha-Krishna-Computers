@@ -1,0 +1,397 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import MediaSlot from '@/components/MediaSlot.astro';
+import ContactBand from '@/components/home/ContactBand.astro';
+import { about, facts, philosophy, strengths, team } from '@/data/company';
+import { business } from '@/data/business';
+
+const ig = business.social.instagram;
+---
+
+<Base
+  title="About Radhe Krishna Computers & Security Solutions, Ulhasnagar"
+  description={`${business.yearsInBusiness} years of computers, networking and security in Ulhasnagar. Led by ${business.founder.name}, a ${business.founder.credentials} engineer with over ${business.founder.experienceYears} years in the industry.`}
+  image="/media/video/hero-shop-poster.jpg"
+>
+  <PageHeader
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'About us', href: '/about' },
+    ]}
+    title="One team for the whole job."
+    intro={about}
+  />
+
+  <!-- The store, in three frames -->
+  <section class="store" aria-label="Our store">
+    <div class="container store__grid">
+      <MediaSlot
+        imageKey="shop/storefront"
+        alt="The Radhe Krishna storefront at night, with its illuminated signboard."
+        ratio="4 / 5"
+        sizes="(min-width: 1024px) 40vw, 90vw"
+        position="50% 45%"
+        eager
+        class="store__a"
+      />
+      <MediaSlot
+        imageKey="shop/shelves"
+        alt="Shelves of boxed printers, toner, keyboards and accessories inside the store."
+        ratio="4 / 5"
+        sizes="(min-width: 1024px) 26vw, 45vw"
+        parallax={-0.1}
+        class="store__b"
+      />
+      <MediaSlot
+        imageKey="shop/cabin"
+        alt="The consultation cabin, with the company name on the wall behind the desk."
+        ratio="4 / 5"
+        sizes="(min-width: 1024px) 26vw, 45vw"
+        parallax={-0.16}
+        class="store__c"
+      />
+      <p class="store__caption">Our store at {business.locality}.</p>
+    </div>
+  </section>
+
+  <section class="who" aria-labelledby="who-title">
+    <div class="container">
+      <SectionHead index="01" label="Who we are" id="who-title" title="More than the box." />
+      <div class="who__grid">
+        <blockquote class="who__quote" data-reveal="rise">
+          <p>“{philosophy}”</p>
+          <footer>The principle the company was founded on</footer>
+        </blockquote>
+        <dl class="who__facts" data-reveal="stagger">
+          {
+            facts.map((f) => (
+              <div>
+                <dt>{f.label}</dt>
+                <dd class="who__value">{f.prefix}{f.count ? <span data-count={f.value}>{f.value}</span> : f.value}{f.suffix}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="people on-dark" data-theme="dark" aria-labelledby="people-title">
+    <div class="container">
+      <SectionHead
+        index="02"
+        label="The people"
+        id="people-title"
+        tone="dark"
+        title="Experience that stays."
+        intro="A small team with long service: our system administrator has been with us for twelve years, our support engineer for ten."
+      />
+      <div class="people__grid">
+        <article class="founder" data-reveal="rise">
+          <p class="founder__role">Founder &amp; proprietor</p>
+          <h3 class="founder__name">{business.founder.name}</h3>
+          <p class="founder__cred">{business.founder.credentials}</p>
+          <p class="founder__body">
+            An engineer with more than {business.founder.experienceYears} years in the industry, he leads the company and
+            the standard of its work.
+          </p>
+        </article>
+        <ul class="people__team" role="list" data-reveal="stagger">
+          {
+            team.map((m) => (
+              <li>
+                <span class="people__role">{m.role}</span>
+                {m.tenure && <span class="people__tenure">{m.tenure}</span>}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" aria-labelledby="how-title">
+    <div class="container">
+      <SectionHead index="03" label="How we work" id="how-title" title="What you can hold us to." />
+      <ol class="how__list" role="list" data-reveal="stagger">
+        {
+          strengths.map((s, i) => (
+            <li>
+              <span class="how__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{s.title}</h3>
+              <p>{s.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+
+      <a class="ig" href={ig.url} target="_blank" rel="noopener" data-reveal="rise">
+        <svg class="ig__icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.4" cy="6.6" r="0.9" fill="currentColor" stroke="none"></circle>
+        </svg>
+        <span class="ig__text">
+          <span class="ig__label">Follow us on Instagram</span>
+          <span class="ig__handle">@{ig.handle}</span>
+        </span>
+        <svg class="ig__arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>
+        <span class="visually-hidden">(opens Instagram in a new tab)</span>
+      </a>
+    </div>
+  </section>
+
+  <ContactBand index="04" />
+</Base>
+
+<style>
+  /* ---- Store ---- */
+  .store {
+    padding-bottom: var(--space-2xl);
+  }
+  .store__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-s);
+  }
+  .store__grid :global(.store__a) {
+    grid-column: 1 / -1;
+  }
+  .store__caption {
+    grid-column: 1 / -1;
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  @media (min-width: 768px) {
+    .store__grid {
+      grid-template-columns: 6fr 4fr 4fr;
+      align-items: end;
+      gap: var(--space-m);
+    }
+    .store__grid :global(.store__a) {
+      grid-column: auto;
+    }
+    .store__grid :global(.store__b) {
+      margin-bottom: var(--space-2xl);
+    }
+  }
+
+  /* ---- Who ---- */
+  .who {
+    padding-block: var(--space-3xl);
+  }
+  .who__grid {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+  .who__quote p {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    max-width: 26ch;
+  }
+  .who__quote footer {
+    margin-top: var(--space-m);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .who__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--rule-strong);
+  }
+  .who__facts div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.3rem;
+    padding: var(--space-m) var(--space-s) var(--space-m) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .who__facts dt {
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+  .who__value {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--peacock);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (min-width: 1024px) {
+    .who__grid {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      align-items: start;
+    }
+  }
+
+  /* ---- People ---- */
+  .people {
+    padding-block: var(--space-3xl);
+    background: var(--peacock-night);
+    color: var(--ivory);
+  }
+  .people :global(.section-head__title) {
+    color: var(--ivory);
+  }
+  .people__grid {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .founder {
+    padding: var(--space-l);
+    border: 1px solid var(--rule-on-dark);
+    border-top: 2px solid var(--gold);
+  }
+  .founder__role {
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--sage);
+  }
+  .founder__name {
+    margin-top: var(--space-s);
+    font-size: var(--step-4);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+  }
+  .founder__cred {
+    margin-top: var(--space-xs);
+    font-weight: 600;
+    color: var(--gold);
+  }
+  .founder__body {
+    margin-top: var(--space-m);
+    max-width: 42ch;
+    color: var(--on-dark-soft);
+  }
+  .people__team {
+    display: grid;
+    border-top: 1px solid var(--rule-on-dark);
+  }
+  .people__team li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.25rem var(--space-m);
+    padding-block: var(--space-m);
+    border-bottom: 1px solid var(--rule-on-dark);
+  }
+  .people__role {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  .people__tenure {
+    font-size: 0.9375rem;
+    color: var(--on-dark-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (min-width: 1024px) {
+    .people__grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-2xl);
+      align-items: start;
+    }
+  }
+
+  /* ---- How ---- */
+  .how {
+    padding-block: var(--space-3xl);
+  }
+  .how__list {
+    display: grid;
+    border-top: 1px solid var(--rule-strong);
+  }
+  .how__list li {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    column-gap: var(--space-s);
+    padding-block: var(--space-m);
+    border-bottom: 1px solid var(--rule);
+  }
+  .how__n {
+    grid-row: span 2;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--peacock);
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.3rem;
+  }
+  .how__list h3 {
+    font-size: var(--step-1);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  .how__list p {
+    margin-top: 0.3rem;
+    max-width: 56ch;
+    color: var(--ink-soft);
+  }
+  @media (min-width: 1024px) {
+    .how__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-2xl);
+    }
+  }
+
+  .ig {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    margin-top: var(--space-2xl);
+    padding: var(--space-m) var(--space-l);
+    background: var(--ivory-2);
+    border: 1px solid var(--rule);
+    transition: border-color var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out);
+  }
+  .ig__icon {
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    fill: none;
+    stroke: var(--peacock);
+    stroke-width: 1.5;
+    color: var(--peacock);
+  }
+  .ig__text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+  .ig__label {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  .ig__handle {
+    font-size: 0.9375rem;
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+  }
+  .ig__arrow {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--peacock);
+    transition: transform 500ms var(--ease-out);
+  }
+  @media (hover: hover) {
+    .ig:hover {
+      border-color: var(--peacock);
+    }
+    .ig:hover .ig__arrow {
+      transform: translateX(0.3rem);
+    }
+  }
+</style>

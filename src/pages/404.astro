@@ -1,0 +1,29 @@
+---
+import Base from '@/layouts/Base.astro';
+---
+
+<Base title="Page not found" description="This page could not be found." >
+  <section class="nf container">
+    <p class="eyebrow">Error 404</p>
+    <h1>This page isn’t here.</h1>
+    <p>It may have moved, or the link may be mistyped.</p>
+    <a class="btn btn--solid" href="/">Back to home</a>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    min-height: 80svh;
+    padding-top: calc(var(--nav-h) + var(--space-3xl));
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: var(--space-m);
+  }
+  .nf h1 {
+    font-size: var(--step-5);
+  }
+  .nf .eyebrow {
+    color: var(--peacock);
+  }
+</style>

@@ -1,0 +1,227 @@
+---
+/**
+ * Services, grouped. Each group: a photograph (sticky beside the list on wide screens) and its
+ * services, each with its own WhatsApp "ask about this" link.
+ */
+import SectionHead from '@/components/SectionHead.astro';
+import MediaSlot from '@/components/MediaSlot.astro';
+import { serviceGroups } from '@/data/company';
+import { serviceEnquiry } from '@/lib/whatsapp';
+
+const arrow = '<path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/>';
+---
+
+<section class="sg" aria-labelledby="sg-title">
+  <div class="container">
+    <SectionHead
+      index="01"
+      label="What we do"
+      id="sg-title"
+      title="Four kinds of help, one counter."
+      intro="Walk in, call or send a WhatsApp message — the same team handles your laptop, your office network and your cameras."
+    />
+
+    <nav class="sg__jump" aria-label="Service groups">
+      <ol role="list">
+        {
+          serviceGroups.map((g, i) => (
+            <li>
+              <a href={`#${g.id}`}>
+                <span>{String(i + 1).padStart(2, '0')}</span>
+                {g.title}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    {
+      serviceGroups.map((g, i) => (
+        <article class="sg__group" id={g.id} aria-labelledby={`${g.id}-title`}>
+          <div class="sg__media">
+            <MediaSlot
+              imageKey={g.image}
+              alt={g.imageAlt}
+              ratio="4 / 5"
+              sizes="(min-width: 1024px) 34vw, 90vw"
+              parallax={-0.08}
+            />
+          </div>
+          <div class="sg__body">
+            <p class="sg__num" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')} / {String(serviceGroups.length).padStart(2, '0')}
+            </p>
+            <h3 class="sg__title" id={`${g.id}-title`} data-reveal="rise">
+              {g.title}
+            </h3>
+            <p class="sg__summary" data-reveal="rise" style="--d:80ms">
+              {g.summary}
+            </p>
+            <ul class="sg__items" role="list">
+              {g.items.map((s) => (
+                <li class="sg__item" data-reveal="rise">
+                  <h4>{s.title}</h4>
+                  <p>{s.body}</p>
+                  {s.href ? (
+                    <a class="sg__ask" href={s.href}>
+                      See CCTV &amp; security
+                      <svg viewBox="0 0 20 20" aria-hidden="true" set:html={arrow} />
+                    </a>
+                  ) : (
+                    <a class="sg__ask" href={serviceEnquiry(s.title)} target="_blank" rel="noopener" aria-describedby="wa-hint">
+                      Ask about this<span class="visually-hidden">: {s.title}</span>
+                      <svg viewBox="0 0 20 20" aria-hidden="true" set:html={arrow} />
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .sg {
+    padding-block: var(--space-3xl);
+  }
+  .sg__jump {
+    margin-bottom: var(--space-2xl);
+  }
+  .sg__jump ol {
+    display: grid;
+    border-top: 1px solid var(--rule-strong);
+  }
+  .sg__jump a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    transition: color var(--dur) var(--ease-out);
+  }
+  .sg__jump span {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--peacock);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (hover: hover) {
+    .sg__jump a:hover {
+      color: var(--peacock);
+    }
+  }
+
+  .sg__group {
+    display: grid;
+    gap: var(--space-l);
+    padding-block: var(--space-2xl);
+    border-top: 1px solid var(--rule-strong);
+    scroll-margin-top: var(--nav-h);
+  }
+  .sg__media {
+    width: min(100%, 26rem);
+  }
+  .sg__num {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .sg__title {
+    margin-top: var(--space-xs);
+    font-size: var(--step-4);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+  }
+  .sg__summary {
+    margin-top: var(--space-s);
+    max-width: 46ch;
+    font-size: var(--step-1);
+    color: var(--ink-soft);
+  }
+  .sg__items {
+    display: grid;
+    margin-top: var(--space-l);
+    border-top: 1px solid var(--rule);
+  }
+  .sg__item {
+    display: grid;
+    gap: 0.3rem;
+    padding-block: var(--space-m);
+    border-bottom: 1px solid var(--rule);
+  }
+  .sg__item h4 {
+    font-size: var(--step-1);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  .sg__item p {
+    max-width: 52ch;
+    color: var(--ink-soft);
+  }
+  .sg__ask {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: fit-content;
+    min-height: 2.75rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--peacock);
+  }
+  .sg__ask svg {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 500ms var(--ease-out);
+  }
+  @media (hover: hover) {
+    .sg__ask:hover svg {
+      transform: translateX(0.25rem);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .sg__jump ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-xl);
+    }
+    .sg__items {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-xl);
+    }
+  }
+  @media (min-width: 1024px) {
+    .sg__jump ol {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: var(--space-m);
+    }
+    .sg__group {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-2xl);
+      align-items: start;
+    }
+    .sg__media {
+      position: sticky;
+      top: calc(var(--nav-h) + var(--space-l));
+      width: 100%;
+    }
+    /* Alternate the photograph's side. */
+    .sg__group:nth-of-type(even) {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+    .sg__group:nth-of-type(even) .sg__media {
+      order: 2;
+    }
+  }
+</style>

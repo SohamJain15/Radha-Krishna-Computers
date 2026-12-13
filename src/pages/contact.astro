@@ -1,0 +1,435 @@
+---
+/**
+ * Contact. A short message builder (WhatsApp first, the same text by email as an alternative)
+ * beside every direct route: WhatsApp, phones, emails, Instagram and the store's locality.
+ * The street address, hours and map wait for client confirmation (src/data/business.ts).
+ */
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import MediaSlot from '@/components/MediaSlot.astro';
+import WhatsAppGlyph from '@/components/icons/WhatsAppGlyph.astro';
+import { business } from '@/data/business';
+import { contactEnquiry, contactEnquiryMessage } from '@/lib/whatsapp';
+
+const topics = [
+  'Product price & availability',
+  'Repair or service',
+  'CCTV & security',
+  'Networking & Wi-Fi',
+  'Annual Maintenance Contract',
+  'Something else',
+];
+const message = contactEnquiryMessage();
+const mailto = (body: string) =>
+  `mailto:${business.emails.sales}?subject=${encodeURIComponent('Enquiry from the website')}&body=${encodeURIComponent(body)}`;
+
+const emails = [
+  { label: 'Sales & enquiries', address: business.emails.sales },
+  { label: 'Accounts', address: business.emails.accounts },
+  { label: 'Admin', address: business.emails.admin },
+  { label: 'General', address: business.emails.general },
+];
+const ig = business.social.instagram;
+---
+
+<Base
+  title="Contact Radhe Krishna Computers — WhatsApp, Phone & Email, Ulhasnagar"
+  description={`WhatsApp ${business.whatsapp.display}, call ${business.phones.map((p) => p.display).join(' or ')}, or email ${business.emails.sales}. Radhe Krishna Computers, ${business.locality}.`}
+  whatsappFab={false}
+>
+  <PageHeader
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Contact', href: '/contact' },
+    ]}
+    title="Talk to us."
+    intro="Send a WhatsApp message, call, email or visit the store — whichever suits you."
+  />
+
+  <section class="contact-page" aria-label="Contact options">
+    <div class="container cp__grid">
+      <!-- Message builder -->
+      <div class="cp__builder" data-reveal="rise">
+        <h2 class="cp__h">Write to us</h2>
+        <p class="cp__lede">Fill in what you like, then send it on WhatsApp — you’ll see the message before it goes.</p>
+
+        <form class="cp__form" data-contact novalidate>
+          <div class="cp__field">
+            <label for="cp-name">Your name <em>optional</em></label>
+            <input class="cp__input" id="cp-name" name="name" type="text" maxlength="60" autocomplete="name" />
+          </div>
+
+          <fieldset class="cp__field">
+            <legend>What is it about?</legend>
+            <div class="cp__chips">
+              {
+                topics.map((t) => (
+                  <label class="qchip">
+                    <input type="radio" name="topic" value={t} />
+                    <span>{t}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <div class="cp__field">
+            <label for="cp-message">Your message <em>optional</em></label>
+            <textarea class="cp__input cp__textarea" id="cp-message" name="message" rows="4" maxlength="600" placeholder="e.g. my laptop won’t charge — can I bring it in today?"></textarea>
+          </div>
+        </form>
+
+        <div class="cp__preview">
+          <p class="cp__preview-label" id="cp-preview-label">Your message</p>
+          <pre class="cp__message" data-contact-message aria-live="polite" aria-labelledby="cp-preview-label">{message}</pre>
+        </div>
+
+        <div class="cp__send">
+          <a class="btn btn--solid" href={contactEnquiry()} target="_blank" rel="noopener" aria-describedby="wa-hint" data-contact-wa>
+            <WhatsAppGlyph /> Send on WhatsApp
+          </a>
+          <a class="cp__email" href={mailto(message)} data-contact-mail>Send by email instead</a>
+        </div>
+      </div>
+
+      <!-- Direct routes -->
+      <aside class="cp__routes" aria-label="Contact details">
+        <div class="cp__route cp__route--wa">
+          <p class="cp__label">WhatsApp</p>
+          <a class="cp__big" href={contactEnquiry()} target="_blank" rel="noopener" aria-describedby="wa-hint">{business.whatsapp.display}</a>
+        </div>
+
+        <div class="cp__route">
+          <p class="cp__label">Call</p>
+          <ul role="list">
+            {business.phones.map((p) => <li><a class="cp__big" href={`tel:+${p.e164}`}>{p.display}</a></li>)}
+          </ul>
+        </div>
+
+        <div class="cp__route">
+          <p class="cp__label">Email</p>
+          <dl class="cp__emails">
+            {
+              emails.map((e) => (
+                <div>
+                  <dt>{e.label}</dt>
+                  <dd>
+                    <a href={`mailto:${e.address}`}>{e.address}</a>
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+
+        <div class="cp__route">
+          <p class="cp__label">Instagram</p>
+          <a class="cp__link" href={ig.url} target="_blank" rel="noopener">@{ig.handle}<span class="visually-hidden"> (opens Instagram in a new tab)</span></a>
+        </div>
+
+        <div class="cp__route cp__visit">
+          <p class="cp__label">Visit</p>
+          <p class="cp__place">{business.locality}<br />{business.region}</p>
+          <p class="cp__note">Call or message us for directions to the store.</p>
+          <MediaSlot
+            imageKey="shop/storefront"
+            alt="The Radhe Krishna storefront at night, with its illuminated signboard."
+            ratio="16 / 10"
+            position="50% 40%"
+            sizes="(min-width: 1024px) 30vw, 90vw"
+            class="cp__photo"
+          />
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { contactEnquiry, contactEnquiryMessage } from '@/lib/whatsapp';
+  import { business } from '@/data/business';
+
+  document.addEventListener('astro:page-load', () => {
+    const form = document.querySelector<HTMLFormElement>('[data-contact]');
+    if (!form) return;
+    const out = document.querySelector<HTMLElement>('[data-contact-message]')!;
+    const wa = document.querySelector<HTMLAnchorElement>('[data-contact-wa]')!;
+    const mail = document.querySelector<HTMLAnchorElement>('[data-contact-mail]')!;
+
+    const update = () => {
+      const d = new FormData(form);
+      const e = {
+        name: (d.get('name') as string) ?? '',
+        topic: (d.get('topic') as string) ?? '',
+        message: (d.get('message') as string) ?? '',
+      };
+      const text = contactEnquiryMessage(e);
+      out.textContent = text;
+      wa.href = contactEnquiry(e);
+      mail.href = `mailto:${business.emails.sales}?subject=${encodeURIComponent(
+        e.topic ? `Website enquiry: ${e.topic}` : 'Enquiry from the website',
+      )}&body=${encodeURIComponent(text)}`;
+    };
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    update(); // answers the browser restored on back/forward
+  });
+</script>
+
+<style>
+  .contact-page {
+    padding-bottom: var(--space-3xl);
+  }
+  .cp__grid {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+
+  /* ---- Builder ---- */
+  .cp__h {
+    font-size: var(--step-3);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
+  .cp__lede {
+    margin-top: var(--space-xs);
+    max-width: 48ch;
+    color: var(--ink-soft);
+  }
+  .cp__form {
+    display: grid;
+    gap: var(--space-l);
+    margin-top: var(--space-l);
+  }
+  .cp__field {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .cp__field label,
+  .cp__field legend {
+    padding: 0;
+    margin-bottom: 0.5rem;
+    font-family: var(--font-display);
+    font-weight: 650;
+  }
+  .cp__field label {
+    margin-bottom: 0;
+  }
+  .cp__field em {
+    margin-left: 0.4rem;
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-style: normal;
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+  .cp__input {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    background: var(--ivory);
+    font: inherit;
+    color: var(--charcoal);
+    transition: border-color var(--dur) var(--ease-out);
+  }
+  .cp__input::placeholder {
+    color: var(--ink-muted);
+  }
+  .cp__input:focus {
+    outline: none;
+    border-color: var(--peacock);
+    box-shadow: 0 0 0 1px var(--peacock);
+  }
+  .cp__textarea {
+    resize: vertical;
+    line-height: 1.5;
+  }
+  .cp__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .qchip {
+    position: relative;
+    display: inline-flex;
+    cursor: pointer;
+  }
+  .qchip input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .qchip span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid var(--rule-strong);
+    background: var(--ivory);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    transition:
+      border-color var(--dur) var(--ease-out),
+      background-color var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out);
+  }
+  .qchip input:checked + span {
+    border-color: var(--peacock);
+    background: var(--peacock);
+    color: var(--ivory);
+  }
+  .qchip input:focus-visible + span {
+    outline: 2px solid var(--peacock);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .qchip:hover input:not(:checked) + span {
+      border-color: var(--peacock);
+      color: var(--peacock);
+    }
+  }
+  .cp__preview {
+    margin-top: var(--space-l);
+    padding: var(--space-m);
+    background: var(--ivory-2);
+    border-left: 3px solid var(--sage);
+  }
+  .cp__preview-label {
+    margin-bottom: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .cp__message {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .cp__send {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+    margin-top: var(--space-m);
+  }
+  .cp__send .btn :global(svg) {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+  .cp__email,
+  .cp__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+    color: var(--peacock);
+    text-decoration: underline;
+    text-decoration-color: var(--rule-strong);
+    text-underline-offset: 0.3em;
+    overflow-wrap: anywhere;
+  }
+  @media (hover: hover) {
+    .cp__email:hover,
+    .cp__link:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  /* ---- Routes ---- (first on phones and tablets: tap to call or message straight away) */
+  @media (max-width: 1023px) {
+    .cp__routes {
+      order: -1;
+    }
+  }
+  .cp__routes {
+    display: grid;
+    align-content: start;
+    border-top: 1px solid var(--rule-strong);
+  }
+  .cp__route {
+    padding-block: var(--space-m);
+    border-bottom: 1px solid var(--rule);
+  }
+  .cp__label {
+    margin-bottom: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .cp__big {
+    display: inline-block;
+    padding-block: 0.15rem;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--charcoal);
+    transition: color var(--dur) var(--ease-out);
+  }
+  .cp__route--wa .cp__big {
+    color: var(--peacock);
+  }
+  @media (hover: hover) {
+    .cp__big:hover {
+      color: var(--peacock);
+    }
+  }
+  .cp__emails {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .cp__emails dt {
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+  }
+  .cp__emails dd {
+    margin: 0;
+  }
+  .cp__emails a {
+    display: inline-block;
+    padding-block: 0.2rem;
+    font-weight: 600;
+    color: var(--peacock);
+    overflow-wrap: anywhere;
+  }
+  .cp__place {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 650;
+    line-height: 1.3;
+  }
+  .cp__note {
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
+    color: var(--ink-soft);
+  }
+  .cp__visit :global(.cp__photo) {
+    margin-top: var(--space-m);
+  }
+
+  @media (min-width: 1024px) {
+    .cp__grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-2xl);
+      align-items: start;
+    }
+  }
+</style>

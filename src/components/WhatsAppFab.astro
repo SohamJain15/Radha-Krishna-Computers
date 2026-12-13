@@ -1,0 +1,133 @@
+---
+/**
+ * Phones and tablets: the nav collapses behind "Menu", so a compact WhatsApp shortcut appears
+ * once the visitor scrolls past the first screen. It steps aside wherever contact options are
+ * already on screen ([data-wa-zone]: the contact band and footer). Desktop has the nav CTA.
+ */
+import WhatsAppGlyph from './icons/WhatsAppGlyph.astro';
+import { generalEnquiry } from '@/lib/whatsapp';
+---
+
+<a class="wa-fab" href={generalEnquiry()} target="_blank" rel="noopener" aria-describedby="wa-hint" data-wa-fab>
+  <WhatsAppGlyph />
+  <span class="visually-hidden">Message us on WhatsApp</span>
+</a>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const fab = document.querySelector<HTMLElement>('[data-wa-fab]');
+    if (!fab) return;
+    const zones = new Set<Element>();
+    let scrolled = false;
+    const render = () => fab.toggleAttribute('data-show', scrolled && zones.size === 0);
+
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? zones.add(e.target) : zones.delete(e.target);
+      render();
+    });
+    document.querySelectorAll('[data-wa-zone]').forEach((z) => io.observe(z));
+
+    let tick = 0;
+    const onScroll = () => {
+      if (tick) return;
+      tick = window.setTimeout(() => {
+        tick = 0;
+        scrolled = window.scrollY > window.innerHeight * 0.6;
+        render();
+      }, 100);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        io.disconnect();
+        window.removeEventListener('scroll', onScroll);
+        clearTimeout(tick);
+      },
+      { once: true },
+    );
+  });
+</script>
+
+<style>
+  .wa-fab {
+    position: fixed;
+    right: calc(var(--gutter) * 0.75);
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    z-index: calc(var(--z-nav) - 1);
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: var(--peacock);
+    color: var(--ivory);
+    box-shadow:
+      0 0.75rem 2rem -0.75rem color-mix(in oklab, var(--peacock-night) 70%, transparent),
+      inset 0 0 0 1px color-mix(in oklab, var(--ivory) 14%, transparent);
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.85);
+    pointer-events: none;
+    visibility: hidden;
+    transition:
+      opacity 360ms var(--ease-out),
+      transform 520ms var(--ease-out),
+      visibility 0s linear 520ms;
+  }
+  .wa-fab[data-show] {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .wa-fab::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--peacock);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .wa-fab[data-show]::after {
+    animation: wa-ripple 1.8s var(--ease-out) 700ms 2;
+  }
+  @keyframes wa-ripple {
+    from {
+      opacity: 0.55;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.7);
+    }
+  }
+  .wa-fab :global(svg) {
+    width: 1.55rem;
+    height: 1.55rem;
+  }
+  .wa-fab:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+  }
+  .wa-fab:active {
+    transform: scale(0.94);
+  }
+  @media (min-width: 1024px) {
+    .wa-fab {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wa-fab {
+      transform: none;
+      transition: opacity 0s, visibility 0s;
+    }
+    .wa-fab[data-show]::after {
+      animation: none;
+    }
+  }
+</style>

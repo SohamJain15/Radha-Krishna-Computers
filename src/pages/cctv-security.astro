@@ -1,0 +1,23 @@
+---
+import Base from '@/layouts/Base.astro';
+import CctvHero from '@/components/cctv/CctvHero.astro';
+import CctvEquipment from '@/components/cctv/CctvEquipment.astro';
+import CctvProcess from '@/components/cctv/CctvProcess.astro';
+import CctvFilms from '@/components/cctv/CctvFilms.astro';
+import CctvQuote from '@/components/cctv/CctvQuote.astro';
+import ContactBand from '@/components/home/ContactBand.astro';
+---
+
+<Base
+  title="CCTV & Security Installation in Ulhasnagar — Radhe Krishna Computers"
+  description="CCTV supply, installation and maintenance for homes, buildings, shops, offices and factories, plus networking, access control and intercoms. Plan your system and send us an enquiry on WhatsApp."
+  image="/media/video/cctv-industrial-poster.jpg"
+  overlayNav
+>
+  <CctvHero />
+  <CctvEquipment />
+  <CctvProcess />
+  <CctvFilms />
+  <CctvQuote />
+  <ContactBand index="05" />
+</Base>

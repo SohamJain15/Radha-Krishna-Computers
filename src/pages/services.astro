@@ -1,0 +1,88 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import ServiceGroups from '@/components/services/ServiceGroups.astro';
+import SupportBand from '@/components/services/SupportBand.astro';
+import ContactBand from '@/components/home/ContactBand.astro';
+import { sectors } from '@/data/company';
+---
+
+<Base
+  title="Computer Repair, Networking, CCTV & AMC Services in Ulhasnagar"
+  description="Hardware repair, PC upgrades, data recovery, network design and support, CCTV, access control, intercoms and Annual Maintenance Contracts — from Radhe Krishna Computers, Ulhasnagar."
+  image="/media/video/cctv-office-poster.jpg"
+>
+  <PageHeader
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Services', href: '/services' },
+    ]}
+    title="Set up properly. Kept running."
+    intro="Repairs, upgrades, networks, security systems and maintenance contracts — for homes, shops, offices, schools and factories."
+  >
+    <Fragment slot="aside">
+      <div class="promise" data-reveal="rise" style="--d:240ms">
+        <p class="promise__value">1–2 hr</p>
+        <p>Our response time once a complaint is logged — with site and telephone support, and a resident engineer where a business needs one.</p>
+      </div>
+    </Fragment>
+  </PageHeader>
+
+  <ServiceGroups />
+  <SupportBand />
+
+  <section class="sectors" aria-labelledby="sectors-title">
+    <div class="container">
+      <SectionHead index="03" label="Who we work with" id="sectors-title" title="Sectors we serve." />
+      <ul class="sectors__list" role="list" data-reveal="stagger">
+        {sectors.map((s) => <li>{s}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <ContactBand index="04" />
+</Base>
+
+<style>
+  .promise {
+    padding: var(--space-m) var(--space-l);
+    border-left: 2px solid var(--gold);
+    background: var(--ivory-2);
+    font-size: 0.9375rem;
+    color: var(--ink-soft);
+  }
+  .promise__value {
+    margin-bottom: 0.35rem;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--peacock);
+  }
+  .sectors {
+    padding-block: var(--space-3xl);
+  }
+  .sectors :global(.section-head) {
+    margin-bottom: var(--space-xl);
+  }
+  .sectors__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--rule-strong);
+  }
+  .sectors__list li {
+    padding: var(--space-m) var(--space-s) var(--space-m) 0;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  @media (min-width: 768px) {
+    .sectors__list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+import { business } from '@/data/business';
+
+export interface Props {
+  title: string;
+  description: string;
+  /** Path to an OG image in /public. */
+  image?: string;
+  noindex?: boolean;
+}
+
+const { title, description, image = '/media/video/hero-shop-poster.jpg', noindex = false } = Astro.props;
+const fullTitle = title.includes(business.shortName) ? title : `${title} · ${business.shortName}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+
+// LocalBusiness structured data — only verified fields. Street address, hours and geo are added
+// once the client confirms them (see src/data/business.ts).
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ComputerStore',
+  name: business.shortName,
+  legalName: business.legalName,
+  url: Astro.site?.toString(),
+  image: ogImage.toString(),
+  telephone: business.phones.map((p) => `+${p.e164}`),
+  email: business.emails.sales,
+  founder: { '@type': 'Person', name: business.founder.name },
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Ulhasnagar',
+    addressRegion: business.region,
+    addressCountry: business.country,
+  },
+  // Localities evidenced by the profile's client list and the project videos.
+  areaServed: ['Ulhasnagar', 'Kalyan', 'Ambernath'],
+  sameAs: [business.social.instagram.url],
+};
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex" />}
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={business.shortName} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:locale" content="en_IN" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />

@@ -1,0 +1,140 @@
+{
+  "_note": "Official manufacturer images for catalogue products, taken from each model's page on the manufacturer's own website (downloaded 2026-12-13). The images belong to the manufacturers; confirm usage rights (dealer/partner programmes usually allow it) before launch. Products not listed here had no exact-model photo on an official site and show the designed placeholder.",
+  "aoc-q27b3m2": {
+    "page": "https://www.aoc.com/my/monitors/q27b3m2",
+    "image": "https://cdn.sanity.io/images/hf5b3axp/production/37f4d0186abaf20c4ff22c18e42d6f421beba33c-2000x1500.png"
+  },
+  "brother-dcp-t220": {
+    "page": "https://www.brother.in/en/printers/all-printers/dcp-t220",
+    "image": "https://www.brother.in/-/media/ap2/products/printer/dcp-t220/dcp-t220-r.jpg"
+  },
+  "canon-lbp6030b": {
+    "page": "https://in.canon/en/consumer/imageclass-lbp6030b/main/product",
+    "image": "https://in.canon/media/migration/shared/live/products/EN/lbp6030b-b1.png"
+  },
+  "canon-pixma-g2012": {
+    "page": "https://in.canon/en/consumer/pixma-g2012/main/product",
+    "image": "https://in.canon/media/image/2026/03/21/34b2b83a5ac14b0088b93d6513bd1bec_G2012-Image-opt%20%281%29%20%281%29.png"
+  },
+  "canon-pixma-g3012": {
+    "page": "https://in.canon/en/consumer/pixma-g3012/main/product",
+    "image": "https://in.canon/media/image/2026/03/21/7b1afd84ee1449b58a7e0d2359e77d3b_G3012-Image-opt1.png"
+  },
+  "dell-15-dc15250": {
+    "page": "https://www.dell.com/en-us/shop/dell-laptops/dell-15-laptop/spd/dell-dc15250-laptop",
+    "image": "https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/notebooks/dell/dell-15-intel-3530/media-gallery/laptop-dell-dc15250nt-bk-plastic-gallery-1.psd?fmt=png-alpha&wid=1400"
+  },
+  "dell-e2026h": {
+    "page": "https://www.dell.com/en-in/shop/monitors/apd/dell-pro-20-monitor-e2026h/e2026h/-",
+    "image": "https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/peripherals/monitors/e-series/e2026h/mg/monitor-dell-e2026h-bk-gallery-1.psd?fmt=png-alpha&wid=1400"
+  },
+  "dell-se2225hm": {
+    "page": "https://www.dell.com/en-in/shop/monitors/apd/dell-22-monitor-se2225hm/se2225hm/-",
+    "image": "https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/peripherals/monitors/s-series/se2225hm/media-gallery/monitor-se2225hm-c-port-black-gallery-1.psd?fmt=png-alpha&wid=1400"
+  },
+  "dell-se2426h": {
+    "page": "https://www.dell.com/en-in/shop/monitors/apd/dell-24-monitor-se2426h/se2426h/-",
+    "image": "https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/peripherals/monitors/s-series/se2426h/monitor-se2426h-pdp-hero.psd?fmt=png-alpha&wid=1400"
+  },
+  "epson-l3360": {
+    "page": "https://www.epson.co.in/For-Home/Printers/EcoTank-Printers/Epson-EcoTank-L3360-A4-Wi-Fi-All-in-One-Ink-Tank-Printer/p/C11CL63502",
+    "image": "https://mediaserver.goepson.com/adaptivemedia/rendition?id=7c9f3fe8cf5d0e5afede8a70f5eebac49dce8267&vid=7c9f3fe8cf5d0e5afede8a70f5eebac49dce8267&prid=1200Wx1200H&clid=SAPDAM&prclid=productpictures"
+  },
+  "epson-l8050": {
+    "page": "https://www.epson.co.in/For-Work/Printers/Photo-Printers/Epson-EcoTank-L8050-Ink-Tank-Photo-Printer/p/C11CK37504",
+    "image": "https://mediaserver.goepson.com/adaptivemedia/rendition?id=b0ad965a8c67ef83956a72767f1b502134bdf555&vid=b0ad965a8c67ef83956a72767f1b502134bdf555&prid=1200Wx1200H&clid=SAPDAM&prclid=productpictures"
+  },
+  "epson-m1120": {
+    "page": "https://www.epson.co.in/Ink-Tank/Ink-Tank-System-Printers/EcoTank-Monochrome-M1120-Wi-Fi-InkTank-Printer/p/C11CG96504",
+    "image": "https://mediaserver.goepson.com/adaptivemedia/rendition?id=32908df52b718865409fe72b23eb476c58ba894e&vid=32908df52b718865409fe72b23eb476c58ba894e&prid=1200Wx1200H&clid=SAPDAM&prclid=productpictures"
+  },
+  "epson-m2110-m2120": {
+    "page": "https://www.epson.co.in/Ink-Tank/Ink-Tank-System-Printers/EcoTank-Monochrome-M2110-All-in-One-InkTank-Printer-/p/C11CJ19502",
+    "image": "https://mediaserver.goepson.com/adaptivemedia/rendition?id=309f818bcd43e800292686eedba4c5aa95eb3d61&vid=309f818bcd43e800292686eedba4c5aa95eb3d61&prid=1200Wx1200H&clid=SAPDAM&prclid=productpictures",
+    "note": "M2110 shown"
+  },
+  "gigabyte-gs22f12i": {
+    "page": "https://www.gigabyte.com/in/Monitor/GS22F12I",
+    "image": "https://static.gigabyte.com/StaticFile/Image/Global/4b12ef3633f2686755b10d1bbe9bf695/ProductRemoveBg/48857"
+  },
+  "gigabyte-gs25f2a": {
+    "page": "https://www.gigabyte.com/Monitor/GS25F2A",
+    "image": "https://static.gigabyte.com/StaticFile/Image/Global/037f755b9f0b3fb326955008cd43f890/ProductRemoveBg/46067"
+  },
+  "hikvision-ds-d5032qe": {
+    "page": "https://www.hikvision.com/mena-en/products/display-and-control/monitors/commercial-monitor/ds-d5032qe/",
+    "image": "https://assets.hikvision.com/prd/public/all/image/m000008035/DS-D5032%2C43QE%20%E5%89%8D.png"
+  },
+  "hp-laserjet-1008": {
+    "page": "https://www.hp.com/in-en/shop/products/printers/hp-laser-1008w-714z9a-acj",
+    "image": "https://www.hp.com/in-en/shop/media/catalog/product/0/1/01_hp_laser_1008w_mirage_wireless_front_m1782171.png?store=in-en&image-type=image&quality=100&format=png&bg-color=ffffff&type=image-product&width=1200&fit=bounds",
+    "note": "1008w shown"
+  },
+  "hp-laserjet-mfp-m233sdw": {
+    "page": "https://www.hp.com/in-en/shop/hp-laserjet-tank-1020w-printer-381v6a.html (serves the HP LaserJet MFP M233sdw page)",
+    "image": "https://www.hp.com/in-en/shop/media/catalog/product/e/8/e80240c2-f631-43e8-9313-0e5c86306376.png?store=in-en&image-type=image&quality=100&format=png&bg-color=ffffff&type=image-product&width=1200&fit=bounds"
+  },
+  "hp-laserjet-pro-m126": {
+    "page": "https://www.hp.com/in-en/shop/products/printers/hp-laserjet-pro-mfp-m126nw-plus-53x75a-acj",
+    "image": "https://www.hp.com/in-en/shop/media/catalog/product/h/p/hp_laserjet_pro_mfp_m126nw_plus_3in1_wirelesscp_darksteel_catalog_whitebg_front_india__in__m2858991.png?store=in-en&image-type=image&quality=100&format=png&bg-color=ffffff&type=image-product&width=1200&fit=bounds",
+    "note": "M126nw shown; the M126a shares the body"
+  },
+  "hp-laserjet-pro-mfp-4104dw": {
+    "page": "https://www.hp.com/in-en/shop/products/printers/hp-laserjet-pro-mfp-4104dw-printer-2z632a-acj",
+    "image": "https://www.hp.com/in-en/shop/media/catalog/product/l/o/lochsa_mfp_4104dw_darkbasalt_coreset_front_m1935030.png?store=in-en&image-type=image&quality=100&format=png&bg-color=ffffff&type=image-product&width=1200&fit=bounds"
+  },
+  "hp-smart-tank-525": {
+    "page": "https://www.hp.com/in-en/shop/hp-smart-tank-525-all-in-one-printer-1f3w3a.html",
+    "image": "https://www.hp.com/in-en/shop/media/catalog/product/l/e/lebi_aio_525_darksurfblue_catalog_visid_graybg_front_m1806879.png?store=in-en&image-type=image&quality=100&format=png&bg-color=ffffff&type=image-product&width=1200&fit=bounds"
+  },
+  "hp-smart-tank-580": {
+    "page": "https://www.hp.com/in-en/shop/products/printers/hp-smart-tank-580-all-in-one-printer-1f3y2a-acj",
+    "image": "https://www.hp.com/in-en/shop/media/catalog/product/l/e/lebi_wl_580_lightbasalt_catalog_visid_graybg_front_m1796961.png?store=in-en&image-type=image&quality=100&format=png&bg-color=ffffff&type=image-product&width=1200&fit=bounds"
+  },
+  "hp-smart-tank-585": {
+    "page": "https://www.hp.com/in-en/shop/products/printers/hp-smart-tank-585-all-in-one-printer-1f3y4a-acj",
+    "image": "https://www.hp.com/in-en/shop/media/catalog/product/l/e/lebi_wl_5106_darksurfblue_catalog_whitebg_front_m1627927.png?store=in-en&image-type=image&quality=100&format=png&bg-color=ffffff&type=image-product&width=1200&fit=bounds"
+  },
+  "lenovo-l22-42": {
+    "page": "https://www.lenovo.com/in/en/p/accessories-and-software/monitors/home/68fakac6in",
+    "image": "https://p1-ofp.static.pub/medias/28237384528_L2242_202603031020071774613895606.png"
+  },
+  "lenovo-l22-4e": {
+    "page": "https://www.lenovo.com/us/en/p/accessories-and-software/monitors/home/67d5kcc6us",
+    "image": "https://p1-ofp.static.pub/ShareResource/ww/visuals/L22-4e/0820-new-image/Lenovo-L22-4e-Front.png"
+  },
+  "lg-22mr410": {
+    "page": "https://www.lg.com/uk/monitors/fhd-qhd/22mr410-b/",
+    "image": "https://www.lg.com/content/dam/channel/wcms/uk/images/monitors/22mr410-b/gallery-/basic/fhd-22mr410-basic-large.jpg"
+  },
+  "lg-24mr400": {
+    "page": "https://www.lg.com/uk/monitors/fhd-qhd/24mr400-b/",
+    "image": "https://www.lg.com/content/dam/channel/wcms/uk/monitor/fhd-24mr400/gallery/New_Basic_450.jpg"
+  },
+  "lg-27u411a": {
+    "page": "https://www.lg.com/uk/monitors/fhd-qhd/27u411a-b/",
+    "image": "https://www.lg.com/content/dam/channel/wcms/uk/monitor/fhd-qhd/27u411a-b/gallery/full-hd-qhd-27u411a-2025-gallery-basic-01.jpg"
+  },
+  "tsc-da310": {
+    "page": "https://usca.tscprinters.com/en/products/da-series-4-inch-performance-desktop-printers",
+    "image": "https://usca.tscprinters.com/sites/usca.tscprinters.com/files/styles/550x360/public/2024-03/tsc-auto-id-desktop-barcode-printer-direct-thermal-da-210-da-220-da-310-da-320.png?itok=fmuDhaEo",
+    "note": "DA series photo"
+  },
+  "tsc-te210": {
+    "page": "https://www.tscprinters.com/EN/Product/Series/Desktop_Barcode_Printers/TE200_Series",
+    "image": "https://usca.tscprinters.com/sites/usca.tscprinters.com/files/styles/550x360/public/2021-03/te-200-01.png?itok=p3TBUEK7",
+    "note": "TE200 series photo"
+  },
+  "viewsonic-va2025-h": {
+    "page": "https://www.viewsonic.com/global/products/lcd/VA2025-H",
+    "image": "https://www.viewsonic.com/vsAssetFile/global/img/slides/_lcd_display_%28new%29/VA2025-H/scaled/GPG-24-MON-VA2025-H-Product%20Photo_F01_pc_m.png"
+  },
+  "viewsonic-va2215-h": {
+    "page": "https://www.viewsonic.com/global/products/lcd/VA2215-H",
+    "image": "https://www.viewsonic.com/vsAssetFile/global/img/slides/_lcd_display_%28new%29/VA2215-H/scaled/GPG-23-MON-VA2215-mh-PRDP_F01_pc_m.png"
+  },
+  "viewsonic-vx2480-shdj": {
+    "page": "https://www.viewsonic.com/global/products/lcd/VX2480-SHDJ",
+    "image": "https://www.viewsonic.com/vsAssetFile/global/img/slides/_lcd_display_%28new%29/VX2480-SHDJ/scaled/VX2480-shdj_F01%281%29_pc_m.jpg"
+  }
+}

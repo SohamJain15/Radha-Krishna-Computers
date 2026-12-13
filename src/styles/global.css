@@ -1,0 +1,239 @@
+@import '@fontsource-variable/manrope/wght.css';
+@import '@fontsource-variable/inter/wght.css';
+@import './tokens.css';
+@import './motion.css';
+
+/* ---------- Reset ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: var(--nav-h);
+}
+body {
+  min-height: 100svh;
+  background: var(--ivory);
+  color: var(--charcoal);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+ul[role='list'],
+ol[role='list'] {
+  list-style: none;
+  padding: 0;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: var(--tracking-tight);
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+::selection {
+  background: var(--gold);
+  color: var(--charcoal);
+}
+
+/* ---------- Focus ---------- */
+:focus-visible {
+  outline: 2px solid var(--peacock);
+  outline-offset: 3px;
+}
+.on-dark :focus-visible,
+[data-theme='dark'] :focus-visible {
+  outline-color: var(--gold);
+}
+
+/* ---------- Utilities ---------- */
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link {
+  position: fixed;
+  top: var(--space-s);
+  left: var(--space-s);
+  z-index: 100;
+  padding: var(--space-xs) var(--space-s);
+  background: var(--charcoal);
+  color: var(--ivory);
+  transform: translateY(-200%);
+  transition: transform var(--dur) var(--ease-out);
+}
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* Editorial label: "01 — Products" */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-family: var(--font-display);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* ---------- Buttons ----------
+ * Rectangular, hairline-led. The fill sweeps in from the left; the arrow nudges forward.
+ */
+.btn {
+  --btn-bg: transparent;
+  --btn-fg: currentColor;
+  --btn-sweep: var(--peacock);
+  --btn-sweep-fg: var(--ivory);
+  --btn-border: currentColor;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85em;
+  min-height: 3.25rem;
+  padding: 0.9em 1.5em;
+  border: 1px solid var(--btn-border);
+  border-radius: var(--radius);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  transition:
+    color var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--btn-sweep);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 520ms var(--ease-out);
+}
+.btn__arrow {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+  transition: transform 520ms var(--ease-out);
+}
+@media (hover: hover) {
+  .btn:hover {
+    color: var(--btn-sweep-fg);
+    border-color: var(--btn-sweep);
+  }
+  .btn:hover::before {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+  .btn:hover .btn__arrow {
+    transform: translateX(0.3em);
+  }
+}
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn--solid-light {
+  --btn-bg: var(--ivory);
+  --btn-fg: var(--charcoal);
+  --btn-border: var(--ivory);
+  --btn-sweep: var(--gold);
+  --btn-sweep-fg: var(--charcoal);
+}
+.btn--ghost-light {
+  --btn-fg: var(--ivory);
+  --btn-border: var(--rule-on-dark);
+  --btn-sweep: var(--ivory);
+  --btn-sweep-fg: var(--charcoal);
+}
+.btn--solid {
+  --btn-bg: var(--peacock);
+  --btn-fg: var(--ivory);
+  --btn-border: var(--peacock);
+  --btn-sweep: var(--charcoal);
+  --btn-sweep-fg: var(--ivory);
+}
+.btn--ghost {
+  --btn-fg: var(--peacock);
+  --btn-border: var(--rule-strong);
+  --btn-sweep: var(--peacock);
+  --btn-sweep-fg: var(--ivory);
+}
+
+/* ---------- Motion preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

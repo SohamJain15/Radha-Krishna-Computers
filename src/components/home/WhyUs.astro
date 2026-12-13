@@ -1,0 +1,135 @@
+---
+import SectionHead from '@/components/SectionHead.astro';
+import MediaSlot from '@/components/MediaSlot.astro';
+import { strengths, sectors } from '@/data/company';
+---
+
+<section class="why" aria-labelledby="why-title">
+  <div class="container why__grid">
+    <div class="why__head">
+      <SectionHead index="06" label="Why Radhe Krishna" id="why-title" title="What you can hold us to." />
+    </div>
+
+    <div class="why__media">
+      <MediaSlot
+        imageKey="shop/storefront"
+        alt="The Radhe Krishna storefront at night, with its illuminated signboard."
+        ratio="4 / 5"
+        sizes="(min-width: 1024px) 34vw, 90vw"
+        position="50% 55%"
+        parallax={-0.12}
+      />
+      <p class="why__caption">Our storefront at Bhatia Chowk, Ulhasnagar.</p>
+    </div>
+
+    <ol class="why__list" role="list">
+      {
+        strengths.map((s, i) => (
+          <li data-reveal="rise" style={`--d:${i * 60}ms`}>
+            <span class="why__num">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3>{s.title}</h3>
+              <p>{s.body}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="why__sectors" data-reveal="rise">
+      <h3 class="eyebrow">Sectors we serve</h3>
+      <ul role="list">{sectors.map((s) => <li>{s}</li>)}</ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .why {
+    padding-block: var(--space-3xl);
+    background: var(--ivory-3);
+  }
+  .why__grid {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .why__head :global(.section-head) {
+    margin-bottom: 0;
+  }
+  .why__head :global(.section-head__body) {
+    display: block;
+  }
+  .why__media {
+    max-width: 30rem;
+  }
+  .why__caption {
+    margin-top: var(--space-xs);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .why__list li {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    gap: var(--space-s);
+    padding-block: var(--space-m);
+    border-top: 1px solid var(--rule-strong);
+  }
+  .why__num {
+    padding-top: 0.3rem;
+    font-family: var(--font-display);
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--peacock);
+  }
+  .why__list h3 {
+    font-size: var(--step-2);
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+  .why__list p {
+    margin-top: 0.4rem;
+    max-width: 54ch;
+    color: var(--ink-soft);
+  }
+  .why__sectors .eyebrow {
+    color: var(--peacock);
+  }
+  .why__sectors ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: var(--space-s);
+  }
+  .why__sectors li {
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--rule-strong);
+    font-size: 0.875rem;
+    font-weight: 500;
+    background: var(--ivory);
+  }
+
+  @media (min-width: 1024px) {
+    .why__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--space-l);
+      row-gap: var(--space-xl);
+      align-items: start;
+    }
+    .why__head {
+      grid-column: 1 / span 5;
+    }
+    .why__media {
+      grid-column: 1 / span 4;
+      grid-row: 2 / span 2;
+      position: sticky;
+      top: calc(var(--nav-h) + var(--space-l));
+    }
+    .why__list {
+      grid-column: 6 / -1;
+      grid-row: 1 / span 2;
+    }
+    .why__sectors {
+      grid-column: 6 / -1;
+    }
+  }
+</style>

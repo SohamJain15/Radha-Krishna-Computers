@@ -1,0 +1,525 @@
+---
+/**
+ * Installation portfolio + project showcase. One player works through the five project films
+ * (each advances to the next when it ends); the list selects a project and the panel beside
+ * the player says what the job involved — all from the footage captions (src/data/cctv.ts).
+ *
+ * Plays only while on screen; no auto-play for reduced motion or Save-Data. Footage is silent.
+ */
+import SectionHead from '@/components/SectionHead.astro';
+import { projects } from '@/data/cctv';
+import { videos } from '@/data/media';
+
+const first = videos[projects[0].video];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="films on-dark" id="projects" data-theme="dark" aria-labelledby="films-title">
+  <div class="container">
+    <SectionHead
+      index="03"
+      label="Projects"
+      id="films-title"
+      tone="dark"
+      title="Our installations, on film."
+      intro="Five recent jobs, filmed by our team. We withhold client names and locations, and the footage shows no live camera views."
+    />
+
+    <div class="films__layout" data-films>
+      <div class="films__stage">
+        <div class="films__screen" data-reveal="mask">
+          <video muted playsinline preload="none" poster={first.poster} aria-label={first.description} disablepictureinpicture data-film-video>
+            <source src={first.webm} type="video/webm" />
+            <source src={first.mp4} type="video/mp4" />
+          </video>
+          <span class="films__hud" aria-hidden="true"><span data-film-count>01</span> / {pad(projects.length)}</span>
+          <span class="films__progress" aria-hidden="true"><span data-film-progress></span></span>
+        </div>
+        <div class="films__controls">
+          <button type="button" class="films__btn" data-film-prev>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg>
+            <span class="visually-hidden">Previous project</span>
+          </button>
+          <button type="button" class="films__btn films__btn--play" data-film-play aria-pressed="true">
+            <span class="films__play-icon" aria-hidden="true"></span>
+            <span class="visually-hidden" data-film-play-label>Play film</span>
+          </button>
+          <button type="button" class="films__btn" data-film-next>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg>
+            <span class="visually-hidden">Next project</span>
+          </button>
+          <span class="films__note">Footage is silent</span>
+        </div>
+      </div>
+
+      <div class="films__side">
+        <div class="films__panels" aria-live="polite">
+          {
+            projects.map((p, i) => (
+              <article class="films__panel" data-film-panel hidden={i !== 0}>
+                <p class="films__kicker">
+                  Project {pad(i + 1)}
+                  {p.brands && <span> · {p.brands.join(', ')}</span>}
+                </p>
+                <h3 class="films__title">
+                  {p.title}
+                  {p.cameras && <span class="films__count">{p.cameras} cameras</span>}
+                </h3>
+                <p class="films__summary">{p.summary}</p>
+                <ul class="films__scope" role="list">
+                  {p.scope.map((s) => (
+                    <li>{s}</li>
+                  ))}
+                </ul>
+              </article>
+            ))
+          }
+        </div>
+
+        <ol class="films__list" role="list" aria-label="Choose a project">
+          {
+            projects.map((p, i) => {
+              const v = videos[p.video];
+              return (
+                <li>
+                  <button
+                    type="button"
+                    class="films__item"
+                    aria-pressed={i === 0 ? 'true' : 'false'}
+                    data-film-select={i}
+                    data-webm={v.webm}
+                    data-mp4={v.mp4}
+                    data-poster={v.poster}
+                    data-label={v.description}
+                  >
+                    <img src={v.poster} alt="" width="48" height="60" loading="lazy" decoding="async" />
+                    <span class="films__item-num">{pad(i + 1)}</span>
+                    <span class="films__item-title">{p.title}</span>
+                    <span class="films__item-meta">{p.cameras ? `${p.cameras} cameras` : 'CCTV · Wi-Fi · intercom'}</span>
+                  </button>
+                </li>
+              );
+            })
+          }
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-films]');
+    if (!root) return;
+    const video = root.querySelector<HTMLVideoElement>('[data-film-video]')!;
+    const screen = video.parentElement!;
+    const items = [...root.querySelectorAll<HTMLButtonElement>('[data-film-select]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-film-panel]')];
+    const playBtn = root.querySelector<HTMLButtonElement>('[data-film-play]')!;
+    const playLabel = root.querySelector<HTMLElement>('[data-film-play-label]')!;
+    const count = root.querySelector<HTMLElement>('[data-film-count]')!;
+    const progress = root.querySelector<HTMLElement>('[data-film-progress]')!;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+
+    let index = 0;
+    let userPaused = reduced || Boolean(saveData);
+    let onScreen = false;
+
+    const render = () => {
+      const paused = video.paused;
+      playBtn.setAttribute('aria-pressed', String(paused));
+      playLabel.textContent = paused ? 'Play film' : 'Pause film';
+    };
+    const play = () => video.play().catch(render);
+    const sync = () => (onScreen && !userPaused ? play() : video.pause());
+
+    const show = (i: number, autoplay: boolean) => {
+      index = (i + items.length) % items.length;
+      const b = items[index];
+      items.forEach((x, j) => x.setAttribute('aria-pressed', String(j === index)));
+      panels.forEach((p, j) => (p.hidden = j !== index));
+      count.textContent = String(index + 1).padStart(2, '0');
+      progress.style.transform = 'scaleX(0)';
+      screen.classList.add('is-switching');
+      const swap = () => {
+        video.poster = b.dataset.poster!;
+        video.setAttribute('aria-label', b.dataset.label!);
+        video.innerHTML = `<source src="${b.dataset.webm}" type="video/webm"><source src="${b.dataset.mp4}" type="video/mp4">`;
+        video.preload = 'auto';
+        video.load();
+        if (autoplay) play();
+        requestAnimationFrame(() => screen.classList.remove('is-switching'));
+      };
+      // Let the fade-out read before the picture changes (instant for reduced motion).
+      reduced ? swap() : setTimeout(swap, 220);
+    };
+
+    const onEnded = () => show(index + 1, !userPaused && onScreen);
+    const onTime = () => {
+      if (video.duration) progress.style.transform = `scaleX(${video.currentTime / video.duration})`;
+    };
+    const onSelect = (e: Event) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-film-select]');
+      if (!b) return;
+      userPaused = false;
+      show(Number(b.dataset.filmSelect), true);
+    };
+    const onPlay = () => {
+      userPaused = !video.paused;
+      if (userPaused) video.pause();
+      else {
+        video.preload = 'auto';
+        play();
+      }
+    };
+    const onPrev = () => show(index - 1, !userPaused);
+    const onNext = () => show(index + 1, !userPaused);
+
+    video.addEventListener('ended', onEnded);
+    video.addEventListener('timeupdate', onTime);
+    video.addEventListener('play', render);
+    video.addEventListener('pause', render);
+    root.addEventListener('click', onSelect);
+    playBtn.addEventListener('click', onPlay);
+    root.querySelector('[data-film-prev]')!.addEventListener('click', onPrev);
+    root.querySelector('[data-film-next]')!.addEventListener('click', onNext);
+
+    const io = new IntersectionObserver(
+      ([e]) => {
+        onScreen = e.isIntersecting;
+        if (onScreen && video.preload === 'none' && !userPaused) video.preload = 'auto';
+        sync();
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(screen);
+    render();
+
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        io.disconnect();
+        video.pause();
+      },
+      { once: true },
+    );
+  });
+</script>
+
+<style>
+  .films {
+    padding-block: var(--space-3xl);
+    background: var(--peacock-night);
+    color: var(--ivory);
+  }
+  .films :global(.section-head__title) {
+    color: var(--ivory);
+  }
+  .films__layout {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .films__stage {
+    width: min(100%, 28rem);
+  }
+  .films__screen {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--charcoal);
+    border: 1px solid var(--rule-on-dark);
+  }
+  .films__screen video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 220ms var(--ease-out), scale 700ms var(--ease-out);
+  }
+  .films__screen.is-switching video {
+    opacity: 0;
+    scale: 1.03;
+  }
+  .films__hud {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.85rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ivory);
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+  }
+  .films__progress {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 3px;
+    background: rgb(0 0 0 / 0.35);
+  }
+  .films__progress span {
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .films__controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: var(--space-s);
+  }
+  .films__btn {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--rule-on-dark);
+    border-radius: 50%;
+    background: none;
+    color: var(--ivory);
+    cursor: pointer;
+    transition: border-color var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out);
+  }
+  .films__btn svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .films__btn--play {
+    width: 3.25rem;
+    height: 3.25rem;
+    background: var(--ivory);
+    color: var(--peacock-night);
+    border-color: var(--ivory);
+  }
+  .films__play-icon {
+    width: 0.75rem;
+    height: 0.9rem;
+    border-inline: 3px solid currentColor;
+  }
+  .films__btn--play[aria-pressed='true'] .films__play-icon {
+    width: 0;
+    height: 0;
+    margin-left: 0.2rem;
+    border: 0;
+    border-left: 0.8rem solid currentColor;
+    border-block: 0.48rem solid transparent;
+  }
+  @media (hover: hover) {
+    .films__btn:not(.films__btn--play):hover {
+      border-color: var(--ivory);
+      background: color-mix(in oklab, var(--ivory) 8%, transparent);
+    }
+  }
+  .films__note {
+    margin-left: auto;
+    font-size: var(--step--1);
+    color: var(--on-dark-soft);
+  }
+
+  .films__side {
+    display: grid;
+    gap: var(--space-xl);
+    align-content: start;
+  }
+  .films__kicker {
+    font-family: var(--font-display);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--sage);
+  }
+  .films__kicker span {
+    letter-spacing: 0.04em;
+    text-transform: none;
+    color: var(--on-dark-soft);
+  }
+  .films__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.85rem;
+    margin-top: var(--space-xs);
+    font-size: var(--step-4);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+  }
+  .films__count {
+    font-size: var(--step-1);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--gold);
+  }
+  .films__summary {
+    margin-top: var(--space-s);
+    max-width: 46ch;
+    font-size: var(--step-1);
+    color: var(--on-dark-soft);
+  }
+  .films__scope {
+    display: grid;
+    gap: 0;
+    margin-top: var(--space-m);
+    border-top: 1px solid var(--rule-on-dark);
+  }
+  .films__scope li {
+    position: relative;
+    padding: 0.7rem 0 0.7rem 1.3rem;
+    border-bottom: 1px solid var(--rule-on-dark);
+  }
+  .films__scope li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.2rem;
+    width: 0.45rem;
+    height: 0.45rem;
+    background: var(--gold);
+  }
+  :global(html.motion) .films__panel:not([hidden]) {
+    animation: films-panel 600ms var(--ease-out) both;
+  }
+  @keyframes films-panel {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+
+  .films__list {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 0 var(--gutter) 0.25rem;
+    scrollbar-width: none;
+  }
+  .films__list::-webkit-scrollbar {
+    display: none;
+  }
+  .films__list li {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  .films__item {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    grid-template-rows: auto auto auto;
+    column-gap: 0.75rem;
+    align-items: start;
+    width: 14rem;
+    height: 100%;
+    padding: 0.6rem;
+    border: 1px solid var(--rule-on-dark);
+    background: none;
+    color: var(--ivory);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out);
+  }
+  .films__item img {
+    grid-row: span 3;
+    width: 3rem;
+    height: 3.75rem;
+    object-fit: cover;
+    opacity: 0.7;
+    transition: opacity var(--dur) var(--ease-out);
+  }
+  .films__item-num {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--sage);
+  }
+  .films__item-title {
+    font-family: var(--font-display);
+    font-weight: 650;
+    line-height: 1.25;
+  }
+  .films__item-meta {
+    font-size: 0.8125rem;
+    color: var(--on-dark-soft);
+  }
+  .films__item[aria-pressed='true'] {
+    border-color: var(--gold);
+    background: color-mix(in oklab, var(--ivory) 6%, transparent);
+  }
+  .films__item[aria-pressed='true'] img {
+    opacity: 1;
+  }
+  .films__item:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .films__item:hover {
+      border-color: color-mix(in oklab, var(--ivory) 45%, transparent);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .films__layout {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: var(--space-2xl);
+      align-items: start;
+    }
+    .films__stage {
+      position: sticky;
+      top: calc(var(--nav-h) + var(--space-m));
+    }
+    .films__list {
+      display: grid;
+      overflow: visible;
+      margin: 0;
+      padding: 0;
+      gap: 0;
+      border-top: 1px solid var(--rule-on-dark);
+    }
+    .films__item {
+      width: 100%;
+      grid-template-columns: 3rem 1fr;
+      align-items: center;
+      padding: 0.6rem 0.75rem 0.6rem 0;
+      border: 0;
+      border-bottom: 1px solid var(--rule-on-dark);
+    }
+    .films__item-num {
+      display: none;
+    }
+    .films__item[aria-pressed='true'] {
+      background: color-mix(in oklab, var(--ivory) 6%, transparent);
+      box-shadow: inset 2px 0 0 var(--gold);
+    }
+    .films__item[aria-pressed='true'] img {
+      margin-left: 0.6rem;
+    }
+    .films__item img {
+      transition: opacity var(--dur) var(--ease-out), margin var(--dur) var(--ease-out);
+    }
+  }
+  @media (min-width: 1280px) {
+    .films__item {
+      grid-template-columns: 3rem 2.5rem 1fr auto;
+      grid-template-rows: auto;
+    }
+    .films__item img {
+      grid-row: auto;
+    }
+    .films__item-num {
+      display: block;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .films__screen video {
+      transition: none;
+    }
+  }
+</style>

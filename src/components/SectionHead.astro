@@ -1,0 +1,84 @@
+---
+/**
+ * Editorial section opener: "02 — Products" index, a word-masked headline and optional intro.
+ * Layout: index + rule above; headline and intro on an asymmetric split from 1024px.
+ */
+import SplitWords from './SplitWords.astro';
+
+export interface Props {
+  index: string;
+  label: string;
+  title: string;
+  intro?: string;
+  id?: string;
+  tone?: 'light' | 'dark';
+  /** Heading level. */
+  as?: 'h2' | 'h3';
+}
+const { index, label, title, intro, id, tone = 'light', as: Tag = 'h2' } = Astro.props;
+---
+
+<header class:list={['section-head', `section-head--${tone}`]}>
+  <p class="section-head__index eyebrow">
+    <span class="section-head__num">{index}</span>
+    <span class="section-head__rule" data-reveal="rule" aria-hidden="true"></span>
+    <span>{label}</span>
+  </p>
+  <div class="section-head__body">
+    <Tag class="section-head__title" id={id} data-reveal="words"><SplitWords text={title} /></Tag>
+    {intro && <p class="section-head__intro" data-reveal="rise" style="--d:200ms">{intro}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .section-head {
+    display: grid;
+    gap: var(--space-l);
+    margin-bottom: var(--space-2xl);
+  }
+  .section-head__index {
+    color: var(--peacock);
+  }
+  .section-head--dark .section-head__index {
+    color: var(--sage);
+  }
+  .section-head__num {
+    font-variant-numeric: tabular-nums;
+  }
+  .section-head__rule {
+    display: inline-block;
+    width: 2.5rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
+  }
+  .section-head__title {
+    font-size: var(--step-5);
+    font-weight: 700;
+    letter-spacing: var(--tracking-display);
+    line-height: 0.98;
+    max-width: 16ch;
+  }
+  .section-head__intro {
+    max-width: 44ch;
+    font-size: var(--step-1);
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+  .section-head--dark .section-head__intro {
+    color: var(--on-dark-soft);
+  }
+
+  @media (min-width: 1024px) {
+    .section-head__body {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      column-gap: var(--space-2xl);
+    }
+    .section-head__intro {
+      padding-bottom: 0.4em;
+    }
+  }
+</style>

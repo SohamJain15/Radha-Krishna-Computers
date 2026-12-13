@@ -1,0 +1,159 @@
+---
+/**
+ * Support commitments (profile p.6 & p.8) and how a service request runs, with the AMC enquiry.
+ */
+import SectionHead from '@/components/SectionHead.astro';
+import WhatsAppGlyph from '@/components/icons/WhatsAppGlyph.astro';
+import { support } from '@/data/company';
+import { business } from '@/data/business';
+import { amcEnquiry } from '@/lib/whatsapp';
+
+const steps = [
+  { title: 'Tell us', body: 'Send a WhatsApp message, call, or bring the machine to the counter.' },
+  { title: 'We respond', body: 'Within one to two hours of the complaint being logged.' },
+  { title: 'Fixed or replaced', body: 'At our service desk or on your premises, depending on the job.' },
+  { title: 'Covered', body: 'Products we supply carry the manufacturer’s one- or three-year warranty, as applicable.' },
+];
+---
+
+<section class="sb on-dark" data-theme="dark" aria-labelledby="sb-title">
+  <div class="container">
+    <SectionHead
+      index="02"
+      label="Support & AMC"
+      id="sb-title"
+      tone="dark"
+      title="What happens when something breaks."
+      intro="Every request is logged and answered within one to two hours. For businesses, an Annual Maintenance Contract puts that care on a schedule."
+    />
+
+    <ol class="sb__steps" role="list" data-reveal="stagger">
+      {
+        steps.map((s, i) => (
+          <li>
+            <span class="sb__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{s.title}</h3>
+            <p>{s.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="sb__amc" data-reveal="rise">
+      <div>
+        <h3 class="sb__amc-title">Our support commitments</h3>
+        <ul class="sb__list" role="list">{support.map((line) => <li>{line}</li>)}</ul>
+      </div>
+      <div class="sb__ctas">
+        <a class="btn btn--solid-light" href={amcEnquiry()} target="_blank" rel="noopener" aria-describedby="wa-hint">
+          <WhatsAppGlyph /> Ask about an AMC
+        </a>
+        <a class="btn btn--ghost-light" href={`tel:+${business.phones[0].e164}`}>Call {business.phones[0].display}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .sb {
+    padding-block: var(--space-3xl);
+    background: var(--peacock);
+    color: var(--ivory);
+  }
+  .sb :global(.section-head__title) {
+    color: var(--ivory);
+  }
+  .sb__steps {
+    display: grid;
+    gap: var(--space-l);
+    counter-reset: step;
+  }
+  .sb__steps li {
+    display: grid;
+    gap: 0.35rem;
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--rule-on-dark);
+  }
+  .sb__n {
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+  .sb__steps h3 {
+    font-size: var(--step-2);
+    font-weight: 650;
+    letter-spacing: -0.025em;
+  }
+  .sb__steps p {
+    color: var(--on-dark-soft);
+  }
+
+  .sb__amc {
+    display: grid;
+    gap: var(--space-l);
+    margin-top: var(--space-2xl);
+    padding: var(--space-l);
+    background: var(--peacock-night);
+    border: 1px solid var(--rule-on-dark);
+  }
+  .sb__amc-title {
+    font-size: var(--step-3);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+  .sb__list {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: var(--space-m);
+    max-width: 60ch;
+  }
+  .sb__list li {
+    position: relative;
+    padding-left: 1.3rem;
+    color: var(--on-dark-soft);
+  }
+  .sb__list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 0.45rem;
+    height: 0.45rem;
+    background: var(--gold);
+  }
+  .sb__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    align-content: start;
+  }
+  .sb__ctas .btn :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  @media (min-width: 768px) {
+    .sb__steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-xl);
+    }
+  }
+  @media (min-width: 1024px) {
+    .sb__steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: var(--space-l);
+    }
+    .sb__amc {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      padding: var(--space-xl);
+    }
+    .sb__ctas {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+</style>
