@@ -178,9 +178,9 @@ export const serviceGroups: ServiceGroup[] = [
   },
 ];
 
-/** Team — company profile p.12, names published at the client's request. */
+/** Team — company profile p.12, names published at the client's request.
+ *  Rupesh Gupta is shown with the proprietors (business.coProprietor), not here. */
 export const team: { name: string; role: string; tenure?: string }[] = [
-  { name: 'Rupesh Gupta', role: 'IT manager', tenure: '15 years of experience' },
   { name: 'Amit Sharma', role: 'System administrator', tenure: 'With us for 12 years' },
   { name: 'Monu Gupta', role: 'Technical support engineer', tenure: 'With us for 10 years' },
   { name: 'Vaishali Suryavanshi', role: 'Manager, accounts & audit', tenure: 'With us for 7 years' },

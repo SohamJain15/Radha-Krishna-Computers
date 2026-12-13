@@ -12,7 +12,7 @@ const ig = business.social.instagram;
 
 <Base
   title="About Radhe Krishna Computers & Security Solutions, Ulhasnagar"
-  description={`${business.yearsInBusiness} years of computers, networking and security in Ulhasnagar. Led by ${business.founder.name}, a ${business.founder.credentials} engineer with over ${business.founder.experienceYears} years in the industry.`}
+  description={`${business.yearsInBusiness} years of computers, networking and security in Ulhasnagar. Run by proprietors ${business.founder.name} (${business.founder.credentials}) and ${business.coProprietor.name}.`}
   image="/media/video/hero-shop-poster.jpg"
 >
   <PageHeader
@@ -89,6 +89,7 @@ const ig = business.social.instagram;
         intro="A small team with long service: our system administrator has been with us for twelve years, our support engineer for ten."
       />
       <div class="people__grid">
+        <div class="owners">
         <article class="founder" data-reveal="rise">
           <p class="founder__role">Founder &amp; proprietor</p>
           <h3 class="founder__name">{business.founder.name}</h3>
@@ -98,6 +99,16 @@ const ig = business.social.instagram;
             the standard of its work.
           </p>
         </article>
+        <article class="founder founder--co" data-reveal="rise">
+          <p class="founder__role">Proprietor</p>
+          <h3 class="founder__name">{business.coProprietor.name}</h3>
+          <p class="founder__cred">{business.coProprietor.role}</p>
+          <p class="founder__body">
+            Co-owner of the business and its IT manager, with {business.coProprietor.experienceYears} years of hands-on work in
+            computers, networks and security.
+          </p>
+        </article>
+        </div>
         <ul class="people__team" role="list" data-reveal="stagger">
           {
             team.map((m) => (
@@ -246,6 +257,10 @@ const ig = business.social.instagram;
     display: grid;
     gap: var(--space-xl);
   }
+  .owners {
+    display: grid;
+    gap: var(--space-m);
+  }
   .founder {
     padding: var(--space-l);
     border: 1px solid var(--rule-on-dark);
@@ -269,6 +284,9 @@ const ig = business.social.instagram;
     margin-top: var(--space-xs);
     font-weight: 600;
     color: var(--gold);
+  }
+  .founder--co .founder__name {
+    font-size: var(--step-3);
   }
   .founder__body {
     margin-top: var(--space-m);

@@ -22,6 +22,12 @@ export const business = {
     credentials: 'Microsoft Certified, CCNA',
     experienceYears: 20, // "over 20 years of experience" — company profile p.3
   },
+  /** Second proprietor — confirmed by the owner (Dec 2026). Experience from profile p.12. */
+  coProprietor: {
+    name: 'Rupesh Gupta',
+    role: 'IT manager',
+    experienceYears: 15,
+  },
   /** Years in business — confirmed by the owner as 18 (Dec 2026). */
   yearsInBusiness: 18,
 
