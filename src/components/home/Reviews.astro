@@ -1,10 +1,8 @@
 ---
 /**
- * Google reviews. The review cards are a Trustindex widget (free plan) that pulls the shop's
- * Google reviews and refreshes daily — configure it at admin.trustindex.io (widget "website widget").
- * The summary on the left (rating, count, links) and the fallback cards come from
- * src/data/reviews.json: the fallback is shown only if the widget hasn't appeared a few seconds
- * after the section scrolls into view (blocked script, offline, Trustindex down) and without JS.
+ * Google reviews: rating, count and review cards from src/data/reviews.json — reviews copied
+ * from the shop's Google Business listing (or fetched by scripts/fetch-reviews.mjs when a Places
+ * API key is set). A Trustindex widget (id below) is configured as an optional live alternative.
  */
 import SectionHead from '@/components/SectionHead.astro';
 import reviewsData from '@/data/reviews.json';
@@ -15,8 +13,8 @@ export interface Props {
 }
 const { index = '07' } = Astro.props;
 
-/** Trustindex widget id, from the embed code it gives you. */
-const TRUSTINDEX_WIDGET = 'cd7e64f87fd7703e75369563bd6';
+// Trustindex widget id, if live reviews are switched back on:
+// <script defer async src="https://cdn.trustindex.io/loader.js?cd7e64f87fd7703e75369563bd6"></script>
 
 interface Review {
   author: string;
@@ -86,13 +84,10 @@ const pct = (n: number) => `${Math.max(0, Math.min(100, (n / 5) * 100))}%`;
         </p>
       </div>
 
-      <div class="reviews__feed" data-reviews-feed>
-        <div class="reviews__widget" data-ti-slot>
-          <script is:inline defer async src={`https://cdn.trustindex.io/loader.js?${TRUSTINDEX_WIDGET}`}></script>
-        </div>
+      <div class="reviews__feed">
       {
         reviews.length > 0 && (
-          <ul class="reviews__list" role="list" data-ti-fallback>
+          <ul class="reviews__list" role="list" data-reveal="stagger">
             {reviews.map((r) => (
               <li class="review">
                 <span
@@ -143,30 +138,6 @@ const pct = (n: number) => `${Math.max(0, Math.min(100, (n / 5) * 100))}%`;
     </div>
   </div>
 </section>
-
-<script>
-  // Show the saved review cards only if the Trustindex widget hasn't rendered ~8 s after the
-  // section comes into view (the widget itself lazy-loads on visibility).
-  document.addEventListener('astro:page-load', () => {
-    const feed = document.querySelector<HTMLElement>('[data-reviews-feed]');
-    if (!feed) return;
-    const slot = feed.querySelector<HTMLElement>('[data-ti-slot]')!;
-    const rendered = () => !!slot.querySelector('.ti-widget, [class*="ti-widget"], iframe');
-    // Trustindex waits for the visitor's first scroll/mouse move, so it can arrive late:
-    // whenever it does, it replaces the fallback.
-    new MutationObserver(() => {
-      if (rendered()) feed.classList.remove('is-fallback');
-    }).observe(slot, { childList: true, subtree: true });
-    const io = new IntersectionObserver((entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      io.disconnect();
-      setTimeout(() => {
-        if (!rendered()) feed.classList.add('is-fallback');
-      }, 8000);
-    });
-    io.observe(feed);
-  });
-</script>
 
 <style>
   .reviews {
@@ -246,15 +217,8 @@ const pct = (n: number) => `${Math.max(0, Math.min(100, (n / 5) * 100))}%`;
     --size: 1.75rem;
   }
 
-  /* ---- Trustindex widget, with saved cards as fallback ---- */
   .reviews__feed {
     min-width: 0;
-  }
-  :global(html.js) .reviews__feed:not(.is-fallback) [data-ti-fallback] {
-    display: none;
-  }
-  .reviews__feed.is-fallback .reviews__widget {
-    display: none;
   }
 
   /* ---- Review cards ---- */
