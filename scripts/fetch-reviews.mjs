@@ -74,12 +74,16 @@ try {
       authorPhoto: r.authorAttribution?.photoUri ?? null,
       rating: r.rating ?? null,
       text: (r.text?.text ?? r.originalText?.text).trim(),
-      relativeTime: r.relativePublishTimeDescription ?? null,
       publishTime: r.publishTime ?? null,
+      translatedFrom: null,
       url: r.googleMapsUri ?? null,
-    }))
-    // Best first; newest first among equals.
-    .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || String(b.publishTime).localeCompare(String(a.publishTime)));
+    }));
+
+  // Merge, never replace: the saved list is curated (best six first, staff reviews left out).
+  // Reviews Google returns that aren't saved yet go in just after the six featured ones.
+  const known = new Set(current.reviews.map((r) => r.author.toLowerCase()));
+  const fresh = reviews.filter((r) => (r.rating ?? 0) >= 4 && !known.has(r.author.toLowerCase()));
+  const merged = [...current.reviews.slice(0, 6), ...fresh, ...current.reviews.slice(6)];
 
   const next = {
     fetchedAt: new Date().toISOString(),
@@ -87,11 +91,11 @@ try {
     rating: p.rating ?? current.rating,
     userRatingCount: p.userRatingCount ?? current.userRatingCount,
     googleMapsUri: p.googleMapsUri ?? current.googleMapsUri,
-    // Google sometimes withholds review texts (e.g. for a project without access to them).
-    // Then keep the saved cards and update only the rating and count.
-    reviews: reviews.length ? reviews : current.reviews,
+    reviews: merged,
   };
+  // Google sometimes withholds review texts (e.g. for a project without access to them).
   if (!reviews.length) console.log('reviews: Google returned no review texts, keeping the saved ones');
+  else console.log(`reviews: ${fresh.length} new 4★/5★ review(s) added`);
   await writeFile(OUT, JSON.stringify(next, null, 2) + '\n');
   console.log(`reviews: ${next.rating}★ from ${next.userRatingCount} reviews, ${next.reviews.length} saved`);
 } catch (err) {

@@ -1,8 +1,9 @@
 ---
 /**
- * Google reviews: rating, count and review cards from src/data/reviews.json — reviews copied
- * from the shop's Google Business listing (or fetched by scripts/fetch-reviews.mjs when a Places
- * API key is set). A Trustindex widget (id below) is configured as an optional live alternative.
+ * Google reviews: rating, count and review cards from src/data/reviews.json — the 4★/5★ reviews
+ * with written text, copied from the shop's Google listing (scripts/fetch-reviews.mjs keeps the
+ * rating and count current and adds new reviews when Google sends them). The first six are shown
+ * as cards; "View all reviews" opens every one of them in the review spotlight.
  */
 import SectionHead from '@/components/SectionHead.astro';
 import reviewsData from '@/data/reviews.json';
@@ -22,7 +23,9 @@ interface Review {
   authorPhoto: string | null;
   rating: number | null;
   text: string;
-  relativeTime: string | null;
+  /** Approximate date (Google only gives "2 weeks ago"-style ages). */
+  publishTime: string | null;
+  translatedFrom?: string | null;
   url: string | null;
 }
 const data = reviewsData as {
@@ -38,7 +41,34 @@ const writeUrl = data.placeId
   ? `https://search.google.com/local/writereview?placeid=${data.placeId}`
   : listingUrl;
 // Only positive reviews are featured; the full, unfiltered list is one click away on Google.
-const reviews = data.reviews.filter((r) => (r.rating ?? 0) >= 4).slice(0, 6);
+const positive = data.reviews.filter((r) => (r.rating ?? 0) >= 4 && r.text.trim());
+const reviews = positive.slice(0, 6);
+
+// "Dec 2026" for the past year, just the year before that: approximate dates read honestly.
+const dateLabel = (iso: string | null) => {
+  if (!iso) return null;
+  const d = new Date(iso);
+  const ageDays = (Date.now() - d.getTime()) / 86_400_000;
+  return ageDays < 330
+    ? d.toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })
+    : String(d.getUTCFullYear());
+};
+const metaLine = (r: Review) =>
+  [dateLabel(r.publishTime), 'on Google', r.translatedFrom && `translated from ${r.translatedFrom}`]
+    .filter(Boolean)
+    .join(' · ');
+
+// Everything the spotlight needs, embedded once; "<" escaped so text can never close the tag.
+const spotlightData = JSON.stringify(
+  positive.map((r) => ({
+    author: r.author,
+    authorUrl: r.authorUrl,
+    photo: r.authorPhoto,
+    rating: r.rating ?? 5,
+    text: r.text,
+    meta: metaLine(r),
+  })),
+).replace(/</g, '\\u003c');
 const rating = data.rating ?? 0;
 const pct = (n: number) => `${Math.max(0, Math.min(100, (n / 5) * 100))}%`;
 ---
@@ -131,7 +161,7 @@ const pct = (n: number) => `${Math.max(0, Math.min(100, (n / 5) * 100))}%`;
                         r.author
                       )}
                     </cite>
-                    {r.relativeTime && <p class="review__time">{r.relativeTime} · on Google</p>}
+                    <p class="review__time">{metaLine(r)}</p>
                   </div>
                 </footer>
               </li>
@@ -139,6 +169,15 @@ const pct = (n: number) => `${Math.max(0, Math.min(100, (n / 5) * 100))}%`;
           </ul>
         )
       }
+      {
+        positive.length > reviews.length && (
+          <button class="reviews__all" type="button" data-open-all>
+            View all {positive.length} reviews
+            <span aria-hidden="true">→</span>
+          </button>
+        )
+      }
+      <script type="application/json" id="reviews-data" set:html={spotlightData} />
       </div>
     </div>
   </div>
@@ -317,6 +356,35 @@ const pct = (n: number) => `${Math.max(0, Math.min(100, (n / 5) * 100))}%`;
     color: var(--ink-muted);
   }
 
+  .reviews__all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: var(--space-l);
+    padding: 0.85rem 1.4rem;
+    border: 1px solid var(--peacock);
+    background: none;
+    font: inherit;
+    font-weight: 650;
+    color: var(--peacock);
+    cursor: pointer;
+    transition:
+      background var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out);
+  }
+  .reviews__all span {
+    transition: transform var(--dur) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .reviews__all:hover {
+      background: var(--peacock);
+      color: var(--ivory);
+    }
+    .reviews__all:hover span {
+      transform: translateX(4px);
+    }
+  }
+
   @media (min-width: 720px) {
     .reviews__list {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -390,6 +458,42 @@ const pct = (n: number) => `${Math.max(0, Math.min(100, (n / 5) * 100))}%`;
     color: var(--ink);
     cursor: pointer;
   }
+  :global(.rv-spot__filters) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: calc(var(--space-s) * -1);
+  }
+  :global(.rv-spot__chip) {
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    background: none;
+    font: inherit;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition:
+      background var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out),
+      border-color var(--dur) var(--ease-out);
+  }
+  :global(.rv-spot__chip[aria-pressed='true']) {
+    border-color: var(--peacock);
+    background: var(--peacock);
+    color: var(--ivory);
+  }
+  @media (hover: hover) {
+    :global(.rv-spot__chip[aria-pressed='false']:hover) {
+      border-color: var(--peacock);
+      color: var(--peacock);
+    }
+  }
+  :global(.rv-spot__nav button:disabled) {
+    opacity: 0.35;
+    cursor: default;
+  }
   :global(.rv-spot__quote) {
     margin: 0;
     font-family: var(--font-display);
@@ -449,6 +553,55 @@ const pct = (n: number) => `${Math.max(0, Math.min(100, (n / 5) * 100))}%`;
       color: var(--ivory);
     }
   }
+  :global(.rv-stars) {
+    position: relative;
+    display: inline-block;
+    width: 5.5rem;
+    height: 1.1rem;
+    background: color-mix(in oklab, var(--charcoal) 18%, transparent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z'/%3E%3C/svg%3E") 0 0 / 1.1rem 1.1rem repeat-x;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z'/%3E%3C/svg%3E") 0 0 / 1.1rem 1.1rem repeat-x;
+  }
+  :global(.rv-stars::before) {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: var(--fill, 100%);
+    background: #e0a526;
+  }
+  :global(.rv-spot__who) {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  :global(.rv-spot__avatar) {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  :global(.rv-spot__avatar--initial) {
+    display: grid;
+    place-items: center;
+    background: var(--peacock);
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--ivory);
+  }
+  :global(.rv-spot__name) {
+    font-family: var(--font-display);
+    font-style: normal;
+    font-weight: 650;
+  }
+  :global(.rv-spot__name a) {
+    color: inherit;
+  }
+  :global(.rv-spot__meta) {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
   :global(.rv-spot__link) {
     font-size: var(--step--1);
     font-weight: 600;
@@ -468,34 +621,98 @@ const pct = (n: number) => `${Math.max(0, Math.min(100, (n / 5) * 100))}%`;
    * spotlight: the full review in a pop-up, with arrows, keys or swipe to move through the rest.
    */
 
-  function openSpotlight(cards: HTMLLIElement[], start: number, listing: string) {
+  interface SpotReview {
+    author: string;
+    authorUrl: string | null;
+    photo: string | null;
+    rating: number;
+    text: string;
+    meta: string;
+  }
+
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+
+  function openSpotlight(all: SpotReview[], start: number, listing: string) {
+    if (!all.length) return;
+    // Star filter: 0 = all, otherwise only reviews with that many stars.
+    let stars0 = 0;
+    let list = all;
     let i = start;
-    const dlg = document.createElement('dialog');
-    dlg.className = 'rv-spot';
-    dlg.innerHTML = `
-      <div class="rv-spot__inner">
-        <div class="rv-spot__top">
-          <span class="rv-spot__stars"></span>
-          <span class="rv-spot__count" aria-live="polite"></span>
-          <button class="rv-spot__close" type="button" aria-label="Close">×</button>
-        </div>
-        <blockquote class="rv-spot__quote"></blockquote>
-        <div class="rv-spot__foot">
-          <div class="rv-spot__who"></div>
-          <div class="rv-spot__nav">
-            <button type="button" data-step="-1" aria-label="Previous review">←</button>
-            <button type="button" data-step="1" aria-label="Next review">→</button>
-          </div>
-        </div>
-        <a class="rv-spot__link" href="${listing}" target="_blank" rel="noopener">See all reviews on Google →</a>
-      </div>`;
-    const quote = dlg.querySelector<HTMLElement>('.rv-spot__quote')!;
+    const dlg = el('dialog', 'rv-spot');
+    dlg.setAttribute('aria-label', 'Customer reviews');
+    const inner = el('div', 'rv-spot__inner');
+    const top = el('div', 'rv-spot__top');
+    const stars = el('span', 'rv-stars');
+    stars.setAttribute('role', 'img');
+    const count = el('span', 'rv-spot__count');
+    count.setAttribute('aria-live', 'polite');
+    const close = el('button', 'rv-spot__close', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close');
+    top.append(stars, count, close);
+    const quote = el('blockquote', 'rv-spot__quote');
+    const foot = el('div', 'rv-spot__foot');
+    const who = el('div', 'rv-spot__who');
+    const nav = el('div', 'rv-spot__nav');
+    const prev = el('button', '', '←');
+    const next = el('button', '', '→');
+    prev.type = next.type = 'button';
+    prev.setAttribute('aria-label', 'Previous review');
+    next.setAttribute('aria-label', 'Next review');
+    nav.append(prev, next);
+    foot.append(who, nav);
+    const link = el('a', 'rv-spot__link', 'See all reviews on Google →');
+    link.href = listing;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    // Filter chips: All, 5★, 4★ — each with its count; a chip with no reviews is left out.
+    const filters = el('div', 'rv-spot__filters');
+    filters.setAttribute('role', 'group');
+    filters.setAttribute('aria-label', 'Filter reviews by stars');
+    const chips = [0, 5, 4]
+      .map((n) => ({ n, count: n ? all.filter((r) => r.rating === n).length : all.length }))
+      .filter((c) => c.count > 0)
+      .map(({ n, count }) => {
+        const b = el('button', 'rv-spot__chip', n ? `${n}★ (${count})` : `All (${count})`);
+        b.type = 'button';
+        b.dataset.stars = String(n);
+        b.setAttribute('aria-pressed', String(n === 0));
+        if (n) b.setAttribute('aria-label', `${n}-star reviews, ${count}`);
+        filters.append(b);
+        return b;
+      });
+    inner.append(top, filters, quote, foot, link);
+    dlg.append(inner);
+
     const show = (dir = 0) => {
-      const card = cards[i];
-      dlg.querySelector('.rv-spot__stars')!.replaceChildren(card.querySelector('.stars')!.cloneNode(true));
-      dlg.querySelector('.rv-spot__who')!.replaceChildren(card.querySelector('.review__by')!.cloneNode(true));
-      dlg.querySelector('.rv-spot__count')!.textContent = `${i + 1} / ${cards.length}`;
-      quote.textContent = card.querySelector('.review__text p')?.textContent ?? '';
+      const r = list[i];
+      stars.style.setProperty('--fill', `${(r.rating / 5) * 100}%`);
+      stars.setAttribute('aria-label', `${r.rating} out of 5 stars`);
+      count.textContent = `${i + 1} / ${list.length}`;
+      quote.textContent = r.text;
+      const avatar = r.photo ? el('img', 'rv-spot__avatar') : el('span', 'rv-spot__avatar rv-spot__avatar--initial', r.author.charAt(0));
+      if (avatar instanceof HTMLImageElement) {
+        avatar.src = r.photo!;
+        avatar.alt = '';
+        avatar.width = avatar.height = 40;
+        avatar.referrerPolicy = 'no-referrer';
+      }
+      const name = el('cite', 'rv-spot__name');
+      if (r.authorUrl) {
+        const a = el('a', '', r.author);
+        a.href = r.authorUrl;
+        a.target = '_blank';
+        a.rel = 'noopener nofollow';
+        name.append(a);
+      } else name.textContent = r.author;
+      const text = el('div');
+      text.append(name, el('p', 'rv-spot__meta', r.meta));
+      who.replaceChildren(avatar, text);
       if (dir) {
         quote.style.setProperty('--dir', `${dir * 14}px`);
         quote.classList.remove('is-swap');
@@ -504,13 +721,24 @@ const pct = (n: number) => `${Math.max(0, Math.min(100, (n / 5) * 100))}%`;
       }
     };
     const step = (d: number) => {
-      i = (i + d + cards.length) % cards.length;
+      i = (i + d + list.length) % list.length;
       show(d);
     };
-    dlg.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
-      b.addEventListener('click', () => step(Number(b.dataset.step))),
-    );
-    dlg.querySelector('.rv-spot__close')!.addEventListener('click', () => dlg.close());
+    const applyFilter = (n: number) => {
+      if (n === stars0) return;
+      const current = list[i];
+      stars0 = n;
+      list = n ? all.filter((r) => r.rating === n) : all;
+      // Stay on the same review if it is still in the list, otherwise start from the first.
+      i = Math.max(0, list.indexOf(current));
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(Number(c.dataset.stars) === n)));
+      prev.disabled = next.disabled = list.length < 2;
+      show(1);
+    };
+    chips.forEach((c) => c.addEventListener('click', () => applyFilter(Number(c.dataset.stars))));
+    prev.addEventListener('click', () => step(-1));
+    next.addEventListener('click', () => step(1));
+    close.addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => e.target === dlg && dlg.close());
     dlg.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight') step(1);
@@ -522,9 +750,10 @@ const pct = (n: number) => `${Math.max(0, Math.min(100, (n / 5) * 100))}%`;
       if (x0 !== null && Math.abs(e.clientX - x0) > 50) step(e.clientX < x0 ? 1 : -1);
       x0 = null;
     });
+    const opener = document.activeElement as HTMLElement | null;
     dlg.addEventListener('close', () => {
       dlg.remove();
-      cards[i].querySelector<HTMLButtonElement>('.review__more')?.focus({ preventScroll: true });
+      opener?.focus({ preventScroll: true });
     });
     document.body.append(dlg);
     show();
@@ -533,11 +762,16 @@ const pct = (n: number) => `${Math.max(0, Math.min(100, (n / 5) * 100))}%`;
 
   function initReviews() {
     const section = document.querySelector<HTMLElement>('.reviews');
-    if (!section) return;
-    const cards = [...section.querySelectorAll<HTMLLIElement>('.review')];
-    cards.forEach((card, idx) => {
-      if (card.dataset.ready) return;
-      card.dataset.ready = '1';
+    if (!section || section.dataset.ready) return;
+    section.dataset.ready = '1';
+    const listing = section.dataset.listing ?? '';
+    let list: SpotReview[] = [];
+    try {
+      list = JSON.parse(section.querySelector('#reviews-data')?.textContent ?? '[]');
+    } catch {
+      list = [];
+    }
+    section.querySelectorAll<HTMLLIElement>('.review').forEach((card, idx) => {
       const text = card.querySelector<HTMLParagraphElement>('.review__text p');
       const more = card.querySelector<HTMLButtonElement>('.review__more');
       const body = card.querySelector<HTMLElement>('.review__body');
@@ -545,9 +779,11 @@ const pct = (n: number) => `${Math.max(0, Math.min(100, (n / 5) * 100))}%`;
       const cut = text.scrollHeight > text.clientHeight + 1;
       more.hidden = !cut;
       card.classList.toggle('is-truncated', cut);
-      if (!cut) return;
-      body.addEventListener('click', () => openSpotlight(cards, idx, section.dataset.listing ?? ''));
+      if (cut) body.addEventListener('click', () => openSpotlight(list, idx, listing));
     });
+    section
+      .querySelector<HTMLButtonElement>('[data-open-all]')
+      ?.addEventListener('click', () => openSpotlight(list, 0, listing));
   }
   document.addEventListener('astro:page-load', initReviews);
   document.addEventListener('astro:before-swap', () => document.querySelector<HTMLDialogElement>('.rv-spot')?.close());
