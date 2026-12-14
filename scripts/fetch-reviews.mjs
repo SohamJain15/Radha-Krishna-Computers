@@ -87,10 +87,13 @@ try {
     rating: p.rating ?? current.rating,
     userRatingCount: p.userRatingCount ?? current.userRatingCount,
     googleMapsUri: p.googleMapsUri ?? current.googleMapsUri,
-    reviews,
+    // Google sometimes withholds review texts (e.g. for a project without access to them).
+    // Then keep the saved cards and update only the rating and count.
+    reviews: reviews.length ? reviews : current.reviews,
   };
+  if (!reviews.length) console.log('reviews: Google returned no review texts, keeping the saved ones');
   await writeFile(OUT, JSON.stringify(next, null, 2) + '\n');
-  console.log(`reviews: ${next.rating}★ from ${next.userRatingCount} reviews, ${reviews.length} shown`);
+  console.log(`reviews: ${next.rating}★ from ${next.userRatingCount} reviews, ${next.reviews.length} saved`);
 } catch (err) {
   console.warn(`reviews: Google request failed (${err.message}), keeping existing reviews.json`);
 }

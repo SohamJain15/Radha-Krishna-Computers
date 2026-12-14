@@ -43,7 +43,7 @@ const rating = data.rating ?? 0;
 const pct = (n: number) => `${Math.max(0, Math.min(100, (n / 5) * 100))}%`;
 ---
 
-<section class="reviews" aria-labelledby="reviews-title">
+<section class="reviews" aria-labelledby="reviews-title" data-listing={listingUrl}>
   <div class="container">
     <SectionHead
       index={index}
@@ -96,9 +96,14 @@ const pct = (n: number) => `${Math.max(0, Math.min(100, (n / 5) * 100))}%`;
                   role="img"
                   aria-label={`${r.rating} out of 5 stars`}
                 />
-                <blockquote class="review__text">
-                  <p>{r.text}</p>
-                </blockquote>
+                <div class="review__body">
+                  <blockquote class="review__text">
+                    <p>{r.text}</p>
+                  </blockquote>
+                  <button class="review__more" type="button" hidden>
+                    <span aria-hidden="true">…&nbsp;</span>more<span class="visually-hidden"> of {r.author}'s review</span>
+                  </button>
+                </div>
                 <footer class="review__by">
                   {r.authorPhoto ? (
                     <img
@@ -225,13 +230,16 @@ const pct = (n: number) => `${Math.max(0, Math.min(100, (n / 5) * 100))}%`;
   .reviews__list {
     display: grid;
     gap: var(--space-m);
+    /* Each card keeps its own height, so opening one never stretches its neighbour. */
+    align-items: start;
   }
   .review {
+    --card-bg: var(--ivory-2, var(--ivory));
     display: grid;
     gap: var(--space-s);
     align-content: start;
     padding: var(--space-m);
-    background: var(--ivory-2, var(--ivory));
+    background: var(--card-bg);
     border-top: 2px solid var(--sage);
   }
   .review__text {
@@ -245,6 +253,35 @@ const pct = (n: number) => `${Math.max(0, Math.min(100, (n / 5) * 100))}%`;
     overflow: hidden;
     line-height: 1.6;
     color: var(--ink-soft);
+  }
+  /* Cut-off reviews: the end of the last line becomes a clickable "… more". */
+  .review__body {
+    position: relative;
+  }
+  .review.is-truncated .review__body {
+    cursor: pointer;
+  }
+  .review__more {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    padding: 0 0 0 2.5em;
+    border: 0;
+    background: linear-gradient(to right, transparent, var(--card-bg) 2.2em);
+    font: inherit;
+    line-height: 1.6;
+    font-weight: 650;
+    color: var(--peacock);
+    cursor: pointer;
+  }
+  .review__more[hidden] {
+    display: none;
+  }
+  @media (hover: hover) {
+    .review.is-truncated:hover .review__more {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
   }
   .review__by {
     display: flex;
@@ -295,4 +332,223 @@ const pct = (n: number) => `${Math.max(0, Math.min(100, (n / 5) * 100))}%`;
       top: calc(var(--nav-h) + var(--space-l));
     }
   }
+
+  /* ---- Review spotlight: full review in a pop-up, with arrows to the others ---- */
+  :global(.rv-spot) {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    height: fit-content;
+    overflow-y: auto;
+    width: min(40rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    border: 0;
+    border-top: 3px solid var(--gold);
+    background: var(--ivory);
+    color: var(--ink);
+    box-shadow: 0 30px 80px -20px color-mix(in oklab, var(--charcoal) 60%, transparent);
+  }
+  :global(.rv-spot::backdrop) {
+    background: color-mix(in oklab, var(--charcoal) 55%, transparent);
+  }
+  :global(.rv-spot[open]) {
+    animation: rv-spot-in 260ms var(--ease-out);
+  }
+  @keyframes rv-spot-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+  }
+  :global(.rv-spot__inner) {
+    display: grid;
+    gap: var(--space-m);
+    padding: var(--space-l);
+  }
+  :global(.rv-spot__top) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+  }
+  :global(.rv-spot__count) {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  :global(.rv-spot__close) {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 50%;
+    background: none;
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  :global(.rv-spot__quote) {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.5;
+    white-space: pre-line;
+    color: var(--ink);
+  }
+  @media (max-width: 600px) {
+    :global(.rv-spot__inner) {
+      padding: var(--space-m);
+    }
+    :global(.rv-spot__quote) {
+      font-size: var(--step-0);
+    }
+  }
+  :global(.rv-spot__quote.is-swap) {
+    animation: rv-swap 240ms var(--ease-out);
+  }
+  @keyframes rv-swap {
+    from {
+      opacity: 0;
+      transform: translateX(var(--dir, 12px));
+    }
+  }
+  :global(.rv-spot__foot) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s) var(--space-m);
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--rule);
+  }
+  :global(.rv-spot__nav) {
+    display: flex;
+    gap: 0.5rem;
+  }
+  :global(.rv-spot__nav button) {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--peacock);
+    border-radius: 50%;
+    background: none;
+    font-size: 1.1rem;
+    color: var(--peacock);
+    cursor: pointer;
+    transition:
+      background var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out);
+  }
+  @media (hover: hover) {
+    :global(.rv-spot__nav button:hover) {
+      background: var(--peacock);
+      color: var(--ivory);
+    }
+  }
+  :global(.rv-spot__link) {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--peacock);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.rv-spot[open]),
+    :global(.rv-spot__quote.is-swap) {
+      animation: none;
+    }
+  }
 </style>
+
+<script>
+  /*
+   * Cut-off reviews get a clickable "… more" (the text is clickable too). It opens the review
+   * spotlight: the full review in a pop-up, with arrows, keys or swipe to move through the rest.
+   */
+
+  function openSpotlight(cards: HTMLLIElement[], start: number, listing: string) {
+    let i = start;
+    const dlg = document.createElement('dialog');
+    dlg.className = 'rv-spot';
+    dlg.innerHTML = `
+      <div class="rv-spot__inner">
+        <div class="rv-spot__top">
+          <span class="rv-spot__stars"></span>
+          <span class="rv-spot__count" aria-live="polite"></span>
+          <button class="rv-spot__close" type="button" aria-label="Close">×</button>
+        </div>
+        <blockquote class="rv-spot__quote"></blockquote>
+        <div class="rv-spot__foot">
+          <div class="rv-spot__who"></div>
+          <div class="rv-spot__nav">
+            <button type="button" data-step="-1" aria-label="Previous review">←</button>
+            <button type="button" data-step="1" aria-label="Next review">→</button>
+          </div>
+        </div>
+        <a class="rv-spot__link" href="${listing}" target="_blank" rel="noopener">See all reviews on Google →</a>
+      </div>`;
+    const quote = dlg.querySelector<HTMLElement>('.rv-spot__quote')!;
+    const show = (dir = 0) => {
+      const card = cards[i];
+      dlg.querySelector('.rv-spot__stars')!.replaceChildren(card.querySelector('.stars')!.cloneNode(true));
+      dlg.querySelector('.rv-spot__who')!.replaceChildren(card.querySelector('.review__by')!.cloneNode(true));
+      dlg.querySelector('.rv-spot__count')!.textContent = `${i + 1} / ${cards.length}`;
+      quote.textContent = card.querySelector('.review__text p')?.textContent ?? '';
+      if (dir) {
+        quote.style.setProperty('--dir', `${dir * 14}px`);
+        quote.classList.remove('is-swap');
+        void quote.offsetWidth;
+        quote.classList.add('is-swap');
+      }
+    };
+    const step = (d: number) => {
+      i = (i + d + cards.length) % cards.length;
+      show(d);
+    };
+    dlg.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
+      b.addEventListener('click', () => step(Number(b.dataset.step))),
+    );
+    dlg.querySelector('.rv-spot__close')!.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => e.target === dlg && dlg.close());
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') step(1);
+      if (e.key === 'ArrowLeft') step(-1);
+    });
+    let x0: number | null = null;
+    dlg.addEventListener('pointerdown', (e) => (x0 = e.clientX));
+    dlg.addEventListener('pointerup', (e) => {
+      if (x0 !== null && Math.abs(e.clientX - x0) > 50) step(e.clientX < x0 ? 1 : -1);
+      x0 = null;
+    });
+    dlg.addEventListener('close', () => {
+      dlg.remove();
+      cards[i].querySelector<HTMLButtonElement>('.review__more')?.focus({ preventScroll: true });
+    });
+    document.body.append(dlg);
+    show();
+    dlg.showModal();
+  }
+
+  function initReviews() {
+    const section = document.querySelector<HTMLElement>('.reviews');
+    if (!section) return;
+    const cards = [...section.querySelectorAll<HTMLLIElement>('.review')];
+    cards.forEach((card, idx) => {
+      if (card.dataset.ready) return;
+      card.dataset.ready = '1';
+      const text = card.querySelector<HTMLParagraphElement>('.review__text p');
+      const more = card.querySelector<HTMLButtonElement>('.review__more');
+      const body = card.querySelector<HTMLElement>('.review__body');
+      if (!text || !more || !body) return;
+      const cut = text.scrollHeight > text.clientHeight + 1;
+      more.hidden = !cut;
+      card.classList.toggle('is-truncated', cut);
+      if (!cut) return;
+      body.addEventListener('click', () => openSpotlight(cards, idx, section.dataset.listing ?? ''));
+    });
+  }
+  document.addEventListener('astro:page-load', initReviews);
+  document.addEventListener('astro:before-swap', () => document.querySelector<HTMLDialogElement>('.rv-spot')?.close());
+</script>

@@ -1,9 +1,9 @@
 {
-  "fetchedAt": null,
-  "placeId": null,
+  "fetchedAt": "2026-12-14T17:25:46.465Z",
+  "placeId": "ChIJvQSvFmKU5zsRGIFJVJ1eLXQ",
   "rating": 4.4,
-  "userRatingCount": 57,
-  "googleMapsUri": "https://maps.google.com/?cid=8371451312168599832",
+  "userRatingCount": 59,
+  "googleMapsUri": "https://maps.google.com/?cid=8371451312168599832&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
   "reviews": [
     {
       "author": "Nayan Karmakar",
@@ -11,7 +11,7 @@
       "authorPhoto": "https://lh3.googleusercontent.com/a-/ALV-UjXvrsF3ASSoT9LcJkcq4a23sbMBOyN5F4pBNLWPiJrYeckalQf-=w80-h80-p-rp-mo-br100",
       "rating": 5,
       "text": "Had a really good experience with Radhe Krishna Computers and Security Solutions! Excellent service, quality products and reasonable pricing.\n\nThe team is very polite, knowledgeable and supportive. They understand customer requirements, provide proper guidance and suggest the right solutions without any hassle.\n\nReally appreciate their customer-friendly approach and commitment to satisfaction. Definitely a reliable place for computer and security-related needs.\n\nHighly recommended! 👍😊",
-      "relativeTime": "a week ago",
+      "relativeTime": "2 weeks ago",
       "publishTime": null,
       "url": null
     },
@@ -46,6 +46,16 @@
       "url": null
     },
     {
+      "author": "shiva hugar",
+      "authorUrl": null,
+      "authorPhoto": "https://lh3.googleusercontent.com/a-/ALV-UjWKdPYAtbDV7LMBNIyND6euCzIrFb4y71iHngEC_Of4glX1cu4s=w80-h80-p-rp-mo-br100",
+      "rating": 5,
+      "text": "This is a great shop for both computers and CCTV. Fair prices, clean installation, and helpful staff. You all must visit this shop.",
+      "relativeTime": "this week",
+      "publishTime": null,
+      "url": null
+    },
+    {
       "author": "Shubham Phapale",
       "authorUrl": null,
       "authorPhoto": "https://lh3.googleusercontent.com/a-/ALV-UjUc1IqAFGfQkw641bI4vaqyBrfIw4Z1iXvwPFzDjgzxT880FSfM=w80-h80-p-rp-mo-br100",
@@ -65,6 +75,5 @@
       "publishTime": null,
       "url": null
     }
-  ],
-  "source": "listing"
+  ]
 }
