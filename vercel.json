@@ -1,4 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "trailingSlash": false
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "rkcomputers.vercel.app" }],
+      "destination": "https://www.radhekrishnacomputers.in/:path*",
+      "permanent": true
+    }
+  ]
 }
