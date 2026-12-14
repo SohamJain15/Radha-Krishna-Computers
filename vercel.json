@@ -3,9 +3,15 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/",
       "has": [{ "type": "host", "value": "rkcomputers.vercel.app" }],
-      "destination": "https://www.radhekrishnacomputers.in/:path*",
+      "destination": "https://www.radhekrishnacomputers.in/",
+      "permanent": true
+    },
+    {
+      "source": "/:path+",
+      "has": [{ "type": "host", "value": "rkcomputers.vercel.app" }],
+      "destination": "https://www.radhekrishnacomputers.in/:path+",
       "permanent": true
     }
   ]
