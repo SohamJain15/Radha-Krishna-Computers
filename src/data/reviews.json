@@ -1,8 +1,8 @@
 {
-  "fetchedAt": "2026-12-15T16:13:53.675Z",
+  "fetchedAt": "2026-12-18T08:19:12.918Z",
   "placeId": "ChIJvQSvFmKU5zsRGIFJVJ1eLXQ",
   "rating": 4.5,
-  "userRatingCount": 60,
+  "userRatingCount": 64,
   "googleMapsUri": "https://maps.google.com/?cid=8371451312168599832&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
   "reviews": [
     {
@@ -62,6 +62,36 @@
       "rating": 5,
       "text": "Rakesh employee of shop he was worked great and faster.. fantastic work❤️",
       "publishTime": "2026-12-01",
+      "translatedFrom": null,
+      "url": null
+    },
+    {
+      "author": "Vikas Singh",
+      "authorUrl": "https://www.google.com/maps/contrib/103167560173139496225/reviews",
+      "authorPhoto": "https://lh3.googleusercontent.com/a-/ALV-UjXvnMFR7EdIY0JIgfjISm7URRy2SbjFX0r25XDBIOVyAZ2nDPhDMg=s80-c-rp-mo-ba12-br100",
+      "rating": 5,
+      "text": "GOT MY LAPTOP REPAIR VERY FAST\nHIGH QUALITY SERVICE",
+      "publishTime": "2026-12-17",
+      "translatedFrom": null,
+      "url": null
+    },
+    {
+      "author": "Mheboob Khan",
+      "authorUrl": "https://www.google.com/maps/contrib/106007726682981891094/reviews",
+      "authorPhoto": "https://lh3.googleusercontent.com/a/ACg8ocIYZvr7hWpAFVo5LzFpK1GdTLSGICFmP_yfxh-EEZfRy_43_A=s80-c-rp-mo-br100",
+      "rating": 5,
+      "text": "Computer repaired at very low cost professional staff Highly Recommended",
+      "publishTime": "2026-12-17",
+      "translatedFrom": null,
+      "url": null
+    },
+    {
+      "author": "Rohit Gupta",
+      "authorUrl": "https://www.google.com/maps/contrib/118341518662891202189/reviews",
+      "authorPhoto": "https://lh3.googleusercontent.com/a/ACg8ocLQ5oXxkioGJTIeI4zpjE2KJDVop4rlX2lSVBn_UougGmmw_Q=s80-c-rp-mo-br100",
+      "rating": 5,
+      "text": "Best laptop Repair Service in Ulhasnagar\nRepair time 0 to 1 hr Highly recommended",
+      "publishTime": "2026-12-17",
       "translatedFrom": null,
       "url": null
     },
